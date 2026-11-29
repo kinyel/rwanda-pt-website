@@ -72,23 +72,23 @@ PrimeTrack-branded electronic cargo smart padlock with its unlocking methods cal
 
 ## Client logos
 
-The ten logos in `clients/` are the organisations named on the live site. They are
-displayed in greyscale at rest and resolve to colour on hover, so a mixed set of
-brand palettes does not fight the page. Replace any of them the same way: same
-filename, any reasonable size, transparent background preferred.
+The logos in `clients/` belong to the clients listed in `clients` in
+`src/data/company.ts`. A client listed there without a logo shows as a card with its
+name in type. To add one: put the file here (transparent background preferred), add it
+to `clientLogoFiles` in `src/data/images.ts` and to the list below, and give the client
+its `logo` key. They are shown in greyscale at rest and in colour on hover.
 
 | Filename | Organisation | On disk |
 | --- | --- | --- |
-| `clients/client-savvy.jpg` | SAVVY | 32KB |
-| `clients/client-soft-packaging.jpg` | Soft Packaging | 6KB |
-| `clients/client-unhcr.png` | UNHCR | 97KB |
-| `clients/client-western-seed.png` | Western Seed | 131KB |
-| `clients/client-african-enterprise.png` | African Enterprise | 130KB |
-| `clients/client-afriglobal-group.png` | Afriglobal Group | 75KB |
-| `clients/client-apm-terminals.jpg` | APM Terminals | 16KB |
-| `clients/client-cadbury.png` | Cadbury | 11KB |
-| `clients/client-ecogas.png` | ECOGAS | 22KB |
-| `clients/client-i-posita.jpg` | I-Posita | 28KB |
+| `clients/client-cimerwa.png` | Prime Cement (CIMERWA) | 35KB |
+| `clients/client-lolc-unguka-finance.png` | LOLC Unguka Finance | 96KB |
+| `clients/client-unhcr.png` | UNHCR, the UN Refugee Agency | 20KB |
+| `clients/client-savvy.png` | Savvy Tours & Travel Agency | 28KB |
+| `clients/client-oryx-energies.png` | Oryx Energies Rwanda | 22KB |
+| `clients/client-aee-rwanda.png` | AEE Rwanda | 34KB |
+| `clients/client-luxdev.png` | LuxDev | 33KB |
+| `clients/client-practical-action.png` | Practical Action | 25KB |
+| `clients/client-western-seed.png` | Western Seed Company Ltd | 31KB |
 
 ## Guidance
 

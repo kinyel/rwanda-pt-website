@@ -111,23 +111,39 @@ export type CountryCode = (typeof countries)[number]['code'];
 export const ACTIVE_COUNTRY: CountryCode = 'RWA';
 
 /* --- Clients --------------------------------------------------------------
-   Audit source: the homepage "Some Brands We Serve" carousel. Unlike the
-   Nigeria site (where the equivalent section held no real names and was
-   therefore dropped), the Rwanda site names actual organisations, so they are
-   preserved. Logo files are downloaded from the live site into
-   src/assets/images/clients/ — see that folder's README for replacements. */
-export const clients = [
-  'SAVVY',
-  'Soft Packaging',
-  'UNHCR',
-  'Western Seed',
-  'African Enterprise',
-  'Afriglobal Group',
-  'APM Terminals',
-  'Cadbury',
-  'ECOGAS',
-  'I-Posita',
-] as const;
+   Source: PrimeTrack Rwanda's own client list (supplied November 2026), in
+   its order, duplicates removed. `logo` names a file in
+   src/assets/images/clients/ (see `clientLogoFiles` in data/images.ts); a
+   client without one is shown as a card with its name set in type until its
+   real logo is supplied. Nothing is drawn to stand in for a logo.
+
+   Where each logo came from: CIMERWA, LOLC Unguka Finance, Oryx Energies,
+   LuxDev and Practical Action from the organisations' own websites; UNHCR,
+   Savvy, Western Seed and AEE Rwanda (the African Enterprise mark) from the
+   live primetrack.rw client carousel. */
+export const clients: readonly { name: string; logo?: string }[] = [
+  { name: 'DSP Rwanda' },
+  { name: 'Prime Cement (CIMERWA)', logo: 'cimerwa' },
+  { name: 'LOLC Unguka Finance', logo: 'lolcUngukaFinance' },
+  { name: 'IPFG' },
+  { name: 'UNHCR, the UN Refugee Agency', logo: 'unhcr' },
+  { name: 'Savvy Tours & Travel Agency', logo: 'savvy' },
+  { name: 'Primate Safaris Ltd' },
+  { name: 'Multitools Hardware Ltd' },
+  { name: 'Agri Value Chain Ltd' },
+  { name: 'Oryx Energies Rwanda', logo: 'oryxEnergies' },
+  { name: 'Linking General Car Rental Limited' },
+  { name: 'AEE Rwanda', logo: 'aeeRwanda' },
+  { name: 'Alpha Choice Rwanda Ltd' },
+  { name: 'Bash Auto' },
+  { name: 'DriveLink Ltd' },
+  { name: 'Green Tours and Travels Company Ltd' },
+  { name: 'LuxDev', logo: 'luxdev' },
+  { name: 'MCT Global' },
+  { name: 'Practical Action', logo: 'practicalAction' },
+  { name: 'Salama Machine Ltd' },
+  { name: 'Western Seed Company Ltd', logo: 'westernSeed' },
+];
 
 /* --- P.R.I.M.E. core values ----------------------------------------------
    Audit source: homepage "Our Core Values - P.R.I.M.E." and /why-choose-prime/

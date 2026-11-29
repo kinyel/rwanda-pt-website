@@ -1,15 +1,25 @@
 ---
 /**
- * "Some brands we serve".
+ * "Some brands we serve": PrimeTrack Rwanda's clients.
  *
- * These are real organisations named on the live Rwanda site, so unlike the
- * Nigeria build (where the equivalent section held no verifiable names and was
- * dropped) this section ships. The logos are shown in greyscale at rest so ten
- * different brand palettes do not fight the page, and resolve to full colour on
- * hover and on focus.
+ * TWO ROWS, MOVING. The clients ride two rails that run in opposite
+ * directions, the way primetrack.ng's single rail does, and fade out at both
+ * edges. A rail stops while the pointer is on it, so a logo can be read, and
+ * each card lifts and its logo comes into colour on hover. Logos sit in
+ * greyscale at rest so twenty brand palettes do not fight the page.
+ *
+ * A client whose logo has not been supplied yet is a card with its name set in
+ * type, the same size as the rest. Nothing is drawn to stand in for a logo.
+ * See `clients` in data/company.ts.
+ *
+ * WITHOUT THE MOTION (no JavaScript, or reduced motion) the same cards are a
+ * still, centred grid. The script that makes the rails loop copies each row
+ * once, and the copy is hidden from screen readers with its alt text emptied,
+ * so every client is named exactly once in the page.
  */
 import { Image } from 'astro:assets';
-import { clientLogos } from '../data/images';
+import { clients } from '../data/company';
+import { clientLogoFiles } from '../data/images';
 import { useTranslations, interpolate, type Locale } from '../i18n';
 
 interface Props {
@@ -18,22 +28,200 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+
 ---
 
-<ul class="tile-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-  {
-    clientLogos.map((client) => (
-      <li class="card flex items-center justify-center p-6 sm:p-8">
-        <Image
-          src={client.src}
-          alt={interpolate(t.images.clientLogo, { name: client.name })}
-          widths={[160, 320]}
-          sizes="160px"
-          loading="lazy"
-          class="h-11 w-auto max-w-full object-contain opacity-70 grayscale transition
-                 duration-[--duration-base] ease-[--ease-prime] hover:opacity-100 hover:grayscale-0"
-        />
-      </li>
-    ))
+<!-- One list of every client. Still, it is a centred grid; the script splits
+     it into the two moving rows. -->
+<div class="clients" data-clients data-ambient>
+  <ul class="clients-track">
+    {
+      clients.map((client) => (
+        <li class:list={['client', { 'client-named': !client.logo }]}>
+          {client.logo ? (
+            <Image
+              src={clientLogoFiles[client.logo]}
+              alt={interpolate(t.images.clientLogo, { name: client.name })}
+              widths={[180, 360]}
+              sizes="180px"
+              loading="lazy"
+              class="client-logo"
+            />
+          ) : (
+            <span class="client-name">{client.name}</span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .clients {
+    display: grid;
+    gap: 1rem;
   }
-</ul>
+
+  /* Still: one centred, wrapping grid, a little narrower per card so a wide
+     screen takes six to a row. */
+  .clients-track {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .clients:not([data-live]) .client {
+    width: 12rem;
+  }
+
+  .client {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 13rem;
+    height: 6.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-ink-100);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(16 18 22 / 0.04);
+    transition:
+      translate 320ms var(--ease-out),
+      box-shadow 320ms var(--ease-out),
+      border-color 320ms var(--ease-out);
+  }
+  .client:hover {
+    translate: 0 -3px;
+    border-color: color-mix(in oklab, var(--color-prime-500) 35%, var(--color-ink-100));
+    box-shadow: 0 16px 32px -20px rgb(16 18 22 / 0.4);
+  }
+
+  /* One box for every logo, whatever its shape: a wide wordmark fills the
+     width, a tall mark the height. */
+  .client-logo {
+    width: auto;
+    height: 3rem;
+    max-width: 9.5rem;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.72;
+    transition:
+      filter 320ms var(--ease-out),
+      opacity 320ms var(--ease-out);
+  }
+  .client:hover .client-logo {
+    filter: none;
+    opacity: 1;
+  }
+
+  .client-name {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--color-ink-500);
+    transition: color 320ms var(--ease-out);
+  }
+  .client:hover .client-name {
+    color: var(--color-ink-950);
+  }
+
+  /* Moving: each row a rail of its cards twice over, slid by exactly one
+     copy, so the loop has no seam. The track's trailing padding is the gap
+     between the two copies. About five seconds per card, whatever the row's
+     length, so both rows move at the same speed. */
+  /* The rows run out to the page's own edges (past the text margin, which
+     is the shell's padding), as primetrack.ng's does. */
+  .clients[data-live] {
+    margin-inline: calc(-1 * clamp(1.25rem, 4vw, 4.5rem));
+  }
+  .clients[data-live] .clients-row {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    padding-block: 0.5rem;
+    margin-block: -0.5rem;
+  }
+  .clients[data-live] .clients-rail {
+    display: flex;
+    width: max-content;
+    animation: clients-run calc(var(--count) * 5s) linear infinite;
+  }
+  .clients[data-live] .clients-track {
+    flex-wrap: nowrap;
+    padding-right: 1rem;
+  }
+  .clients[data-live] .clients-row[data-dir='right'] .clients-rail {
+    animation-direction: reverse;
+  }
+  /* Stops under the pointer, so a logo can be read. */
+  .clients[data-live] .clients-row:hover .clients-rail {
+    animation-play-state: paused;
+  }
+  @keyframes clients-run {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (width < 40rem) {
+    .client {
+      width: 10.5rem;
+      height: 5.5rem;
+      padding: 0.75rem 1rem;
+    }
+    .client-logo {
+      height: 2.5rem;
+      max-width: 8rem;
+    }
+    .client-name {
+      font-size: 0.9375rem;
+    }
+  }
+</style>
+
+<script>
+  /* Splits the list into two rows that loop in opposite directions. Each row
+     is a rail holding its cards twice: the first copy is the real list (half
+     of it), the second is hidden from screen readers with its alt text
+     emptied, so assistive technology still meets every client exactly once.
+     Not run under reduced motion: the list stays a still grid. */
+  document.querySelectorAll<HTMLElement>('[data-clients]').forEach((root) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const list = root.querySelector<HTMLElement>('.clients-track');
+    if (!list) return;
+    const items = [...list.children];
+    /* Elements made here need this component's style scope, which Astro
+       marks with a data attribute. */
+    const scope = [...root.attributes].filter((a) => a.name.startsWith('data-astro-cid'));
+    const scoped = (el: HTMLElement) => {
+      for (const a of scope) el.setAttribute(a.name, a.value);
+      return el;
+    };
+    const half = Math.ceil(items.length / 2);
+    const groups = [items.slice(0, half), items.slice(half)];
+    const rows = groups.map((group, r) => {
+      const row = scoped(document.createElement('div'));
+      row.className = 'clients-row';
+      row.dataset.dir = r % 2 ? 'right' : 'left';
+      row.style.setProperty('--count', String(group.length));
+      const rail = scoped(document.createElement('div'));
+      rail.className = 'clients-rail';
+      const track = list.cloneNode(false) as HTMLElement;
+      track.append(...group);
+      const copy = track.cloneNode(true) as HTMLElement;
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('img').forEach((img) => {
+        img.alt = '';
+        img.loading = 'eager';
+      });
+      rail.append(track, copy);
+      row.append(rail);
+      return row;
+    });
+    list.replaceWith(...rows);
+    root.setAttribute('data-live', '');
+  });
+</script>

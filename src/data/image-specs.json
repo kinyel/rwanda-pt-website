@@ -209,54 +209,49 @@
   ],
   "clients": [
     {
-      "key": "savvy",
-      "file": "clients/client-savvy.jpg",
-      "name": "SAVVY"
+      "key": "cimerwa",
+      "file": "clients/client-cimerwa.png",
+      "name": "Prime Cement (CIMERWA)"
     },
     {
-      "key": "softPackaging",
-      "file": "clients/client-soft-packaging.jpg",
-      "name": "Soft Packaging"
+      "key": "lolcUngukaFinance",
+      "file": "clients/client-lolc-unguka-finance.png",
+      "name": "LOLC Unguka Finance"
     },
     {
       "key": "unhcr",
       "file": "clients/client-unhcr.png",
-      "name": "UNHCR"
+      "name": "UNHCR, the UN Refugee Agency"
+    },
+    {
+      "key": "savvy",
+      "file": "clients/client-savvy.png",
+      "name": "Savvy Tours & Travel Agency"
+    },
+    {
+      "key": "oryxEnergies",
+      "file": "clients/client-oryx-energies.png",
+      "name": "Oryx Energies Rwanda"
+    },
+    {
+      "key": "aeeRwanda",
+      "file": "clients/client-aee-rwanda.png",
+      "name": "AEE Rwanda"
+    },
+    {
+      "key": "luxdev",
+      "file": "clients/client-luxdev.png",
+      "name": "LuxDev"
+    },
+    {
+      "key": "practicalAction",
+      "file": "clients/client-practical-action.png",
+      "name": "Practical Action"
     },
     {
       "key": "westernSeed",
       "file": "clients/client-western-seed.png",
-      "name": "Western Seed"
-    },
-    {
-      "key": "africanEnterprise",
-      "file": "clients/client-african-enterprise.png",
-      "name": "African Enterprise"
-    },
-    {
-      "key": "afriglobal",
-      "file": "clients/client-afriglobal-group.png",
-      "name": "Afriglobal Group"
-    },
-    {
-      "key": "apmTerminals",
-      "file": "clients/client-apm-terminals.jpg",
-      "name": "APM Terminals"
-    },
-    {
-      "key": "cadbury",
-      "file": "clients/client-cadbury.png",
-      "name": "Cadbury"
-    },
-    {
-      "key": "ecogas",
-      "file": "clients/client-ecogas.png",
-      "name": "ECOGAS"
-    },
-    {
-      "key": "iPosita",
-      "file": "clients/client-i-posita.jpg",
-      "name": "I-Posita"
+      "name": "Western Seed Company Ltd"
     }
   ]
 }

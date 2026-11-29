@@ -38,16 +38,15 @@ import companyInstall from '../assets/images/company/company-installation.jpg';
 
 import ogDefault from '../assets/images/og/og-primetrack-rwanda.jpg';
 
-import clientSavvy from '../assets/images/clients/client-savvy.jpg';
-import clientSoftPackaging from '../assets/images/clients/client-soft-packaging.jpg';
+import clientCimerwa from '../assets/images/clients/client-cimerwa.png';
+import clientLolcUngukaFinance from '../assets/images/clients/client-lolc-unguka-finance.png';
 import clientUnhcr from '../assets/images/clients/client-unhcr.png';
+import clientSavvy from '../assets/images/clients/client-savvy.png';
+import clientOryxEnergies from '../assets/images/clients/client-oryx-energies.png';
+import clientAeeRwanda from '../assets/images/clients/client-aee-rwanda.png';
+import clientLuxdev from '../assets/images/clients/client-luxdev.png';
+import clientPracticalAction from '../assets/images/clients/client-practical-action.png';
 import clientWesternSeed from '../assets/images/clients/client-western-seed.png';
-import clientAfricanEnterprise from '../assets/images/clients/client-african-enterprise.png';
-import clientAfriglobal from '../assets/images/clients/client-afriglobal-group.png';
-import clientApmTerminals from '../assets/images/clients/client-apm-terminals.jpg';
-import clientCadbury from '../assets/images/clients/client-cadbury.png';
-import clientEcogas from '../assets/images/clients/client-ecogas.png';
-import clientIPosita from '../assets/images/clients/client-i-posita.jpg';
 
 import specs from './image-specs.json';
 
@@ -73,19 +72,28 @@ export const images = {
 
 export type ImageKey = keyof typeof images;
 
-/** Client logos, in the order they appear on the live site's carousel. */
-export const clientLogos = [
-  { key: 'savvy', name: 'SAVVY', src: clientSavvy },
-  { key: 'softPackaging', name: 'Soft Packaging', src: clientSoftPackaging },
-  { key: 'unhcr', name: 'UNHCR', src: clientUnhcr },
-  { key: 'westernSeed', name: 'Western Seed', src: clientWesternSeed },
-  { key: 'africanEnterprise', name: 'African Enterprise', src: clientAfricanEnterprise },
-  { key: 'afriglobal', name: 'Afriglobal Group', src: clientAfriglobal },
-  { key: 'apmTerminals', name: 'APM Terminals', src: clientApmTerminals },
-  { key: 'cadbury', name: 'Cadbury', src: clientCadbury },
-  { key: 'ecogas', name: 'ECOGAS', src: clientEcogas },
-  { key: 'iPosita', name: 'I-Posita', src: clientIPosita },
-] satisfies { key: string; name: string; src: ImageMetadata }[];
+/** Client logo files, by the `logo` key used in `clients` (data/company.ts). */
+export const clientLogoFiles: Record<string, ImageMetadata> = {
+  cimerwa: clientCimerwa,
+  lolcUngukaFinance: clientLolcUngukaFinance,
+  unhcr: clientUnhcr,
+  savvy: clientSavvy,
+  oryxEnergies: clientOryxEnergies,
+  aeeRwanda: clientAeeRwanda,
+  luxdev: clientLuxdev,
+  practicalAction: clientPracticalAction,
+  westernSeed: clientWesternSeed,
+};
+
+/**
+ * Industry photos for the homepage industry index: pointing at an industry
+ * brings its photo up over the map (IndustryIndex). Keyed by the industry's
+ * `key` (data/industries.ts). An industry with no photo here shows none, and
+ * if none has one the map behaves exactly as before. Square, at least 1200px,
+ * in src/assets/images/industries/. Decorative: the row beside it names the
+ * industry, so the photo's alt text is empty.
+ */
+export const industryPhotos: Partial<Record<string, ImageMetadata>> = {};
 
 /** Which keys are still awaiting a real file. Drives the on-page dev badge. */
 export const placeholderKeys: ReadonlySet<string> = new Set(
