@@ -378,7 +378,7 @@ Usually deliberate: brand and product names, figures, addresses. Confirm each.
 | `home.values.items.efficiency.title` | Efficiency | Gukora neza (Efficiency) |
 | `home.values.items.efficiency.body` | Our most enduring strength, and it speaks for itself. | Imbaraga zacu zirambye kurusha izindi, kandi zivugira ubwazo. |
 | `home.clients.eyebrow` | Some brands we serve | Bamwe mu bakiriya bacu |
-| `home.clients.title` | Organisations running on PrimeTrack | Ibigo bikoresha PrimeTrack |
+| `home.clients.title` | Some Organisations running on PrimeTrack | Bimwe mu bigo bikoresha PrimeTrack |
 | `home.marquee.primary` | See your vehicle's every move | Reba buri ntambwe y’ikinyabiziga cyawe |
 | `home.marquee.items[0]` | Super-fast MTTR | Gusana byihuse cyane (MTTR) |
 | `home.marquee.items[1]` | 24-hour service | Serivisi amasaha 24 |

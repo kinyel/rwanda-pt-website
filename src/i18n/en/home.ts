@@ -229,7 +229,7 @@ export const home = {
 
   clients: {
     eyebrow: 'Some brands we serve',
-    title: 'Organisations running on PrimeTrack',
+    title: 'Some Organisations running on PrimeTrack',
   },
 
   /** Marquee strip. Source: the live site's two scrolling bands. */
