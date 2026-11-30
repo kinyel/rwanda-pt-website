@@ -93,7 +93,9 @@ for (const file of pages) {
   /* --- Images --- */
   for (const tag of html.match(/<img\b[^>]*>/gi) ?? []) {
     stats.images++;
-    if (!/\salt=/.test(tag)) errors.push(at(`<img> without alt: ${tag.slice(0, 110)}`));
+    /* A bare `alt` is the same as `alt=""` in HTML: a decorative image, and
+       how Astro's <Image> writes an empty alt. */
+    if (!/\salt(=|\s|\/?>)/.test(tag)) errors.push(at(`<img> without alt: ${tag.slice(0, 110)}`));
     if (!/\s(width|height)=/.test(tag)) warnings.push(at('<img> without width/height (CLS risk)'));
   }
 

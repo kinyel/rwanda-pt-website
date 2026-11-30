@@ -48,6 +48,14 @@ import clientLuxdev from '../assets/images/clients/client-luxdev.png';
 import clientPracticalAction from '../assets/images/clients/client-practical-action.png';
 import clientWesternSeed from '../assets/images/clients/client-western-seed.png';
 
+import industryConstruction from '../assets/images/industries/construction.webp';
+import industryFoodAndBeverage from '../assets/images/industries/food-and-beverage.webp';
+import industryEmergencyServices from '../assets/images/industries/emergency-services.webp';
+import industryLogistics from '../assets/images/industries/logistics.webp';
+import industryFuelDistribution from '../assets/images/industries/fuel-distribution.webp';
+import industryTransportation from '../assets/images/industries/transportation.webp';
+import industryPassengerTransit from '../assets/images/industries/passenger-transit.webp';
+
 import specs from './image-specs.json';
 
 export const images = {
@@ -93,7 +101,16 @@ export const clientLogoFiles: Record<string, ImageMetadata> = {
  * in src/assets/images/industries/. Decorative: the row beside it names the
  * industry, so the photo's alt text is empty.
  */
-export const industryPhotos: Partial<Record<string, ImageMetadata>> = {};
+export const industryPhotos: Partial<Record<string, ImageMetadata>> = {
+  construction: industryConstruction,
+  foodAndBeverage: industryFoodAndBeverage,
+  emergencyServices: industryEmergencyServices,
+  logistics: industryLogistics,
+  fuelDistribution: industryFuelDistribution,
+  transportation: industryTransportation,
+  passengerTransit: industryPassengerTransit,
+  /* pharmaceutical: awaiting its photo. */
+};
 
 /** Which keys are still awaiting a real file. Drives the on-page dev badge. */
 export const placeholderKeys: ReadonlySet<string> = new Set(

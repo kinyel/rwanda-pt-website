@@ -144,7 +144,8 @@ const RINGS = [0, 1, 2, 3].map((level) => {
               <Image
                 src={photo.src!}
                 alt=""
-                widths={[560, 1040]}
+                widths={[560, 880]}
+                quality={72}
                 sizes="(min-width: 64rem) 26rem, 1px"
                 loading="lazy"
                 class="iw-photo"
@@ -162,7 +163,7 @@ const RINGS = [0, 1, 2, 3].map((level) => {
       industries.slice(0, 4).map((industry, i) => {
         const copy = items[industry.key];
         return (
-          <li class="iw-row" style={`--i:${i}; --tone:${TONES[i]}`}>
+          <li class="iw-row" style={`--i:${i}; --tone:${TONES[i]}`} data-photo={industryPhotos[industry.key] ? '' : undefined}>
             <a href={localizePath(industryPath(industry.slug), locale)} class="iw-link">
               <span class="iw-n" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
@@ -206,7 +207,7 @@ const RINGS = [0, 1, 2, 3].map((level) => {
         const i = n + 4;
         const copy = items[industry.key];
         return (
-          <li class="iw-row" style={`--i:${i}; --tone:${TONES[i]}`}>
+          <li class="iw-row" style={`--i:${i}; --tone:${TONES[i]}`} data-photo={industryPhotos[industry.key] ? '' : undefined}>
             <a href={localizePath(industryPath(industry.slug), locale)} class="iw-link">
               <span class="iw-n" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
@@ -663,16 +664,20 @@ const RINGS = [0, 1, 2, 3].map((level) => {
       transform 720ms var(--ease-out),
       clip-path 620ms var(--ease-out);
   }
-  /* The map steps back while a photo is up, and comes back when none is. */
+  /* The map steps back while a photo is up, and comes back when none is.
+     Only for a row that has a photo: one still waiting for its photo keeps
+     the map, with its pin lit, as before. */
   .iw-has-photos .iw-cam {
-    opacity: calc(1 - 0.85 * clamp(0, var(--active) + 1, 1));
     transition: opacity 420ms var(--ease-out);
+  }
+  .iw-has-photos:has(.iw-row[data-photo] .iw-link:hover, .iw-row[data-photo] .iw-link:focus-visible) .iw-cam {
+    opacity: 0.15;
   }
   @media (width < 64rem) {
     .iw-photos {
       display: none;
     }
-    .iw-has-photos .iw-cam {
+    .iw-has-photos:has(.iw-row[data-photo] .iw-link:hover, .iw-row[data-photo] .iw-link:focus-visible) .iw-cam {
       opacity: 1;
     }
   }
