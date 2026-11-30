@@ -189,7 +189,7 @@ export const home: Translation<Dictionary['home']> = {
   },
 
   clients: {
-    eyebrow: 'Bamwe mu bakiriya bacu',
+    eyebrow: 'Abakiriya bacu',
     title: 'Bimwe mu bigo bikoresha PrimeTrack',
   },
 

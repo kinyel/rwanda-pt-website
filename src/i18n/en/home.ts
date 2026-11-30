@@ -228,7 +228,7 @@ export const home = {
   },
 
   clients: {
-    eyebrow: 'Some brands we serve',
+    eyebrow: 'Brands we serve',
     title: 'Some Organisations running on PrimeTrack',
   },
 
