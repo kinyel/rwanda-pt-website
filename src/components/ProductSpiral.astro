@@ -1161,6 +1161,50 @@ const STARS = Array.from({ length: 26 }, (_, i) => {
     }
   }
 
+  /* ---------- The helix on a phone held sideways -------------------------
+     A sideways phone is wide and very short, and the upright layout (the
+     heading above the stage) left a card barely half on screen. Here the
+     section goes back to the desktop's arrangement in miniature: the heading
+     and the progress readout on the left, the staircase on the right with
+     the whole height to itself, and the staircase a size smaller so a card
+     and its neighbours fit inside that height. */
+  @media (width < 64rem) and (orientation: landscape) {
+    /* Card to radius under 1.15, as on an upright phone (see the note on
+       the base values), so a neighbour's edge stays behind the card being
+       read instead of crossing its words. */
+    .spiral {
+      --radius: 9.25rem;
+      --step-rise: 4.25rem;
+      --card-w: 10.25rem;
+      --perspective: 820px;
+      --camera: 50% 46%;
+    }
+    .spiral[data-on] .spiral-viewport {
+      padding-bottom: 0.5rem;
+    }
+    .spiral[data-on] .spiral-layout {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: center;
+    }
+    /* Beside the stage now, not above it, so it needs no ground of its own
+       for the cards to pass behind. */
+    .spiral[data-on] .spiral-menu::before {
+      display: none;
+    }
+    .spiral[data-on] .spiral-menu h2 {
+      margin-top: 0.5rem;
+      font-size: clamp(1.3rem, 3.2vw, 1.85rem);
+    }
+    .spiral[data-on] .spiral-stage {
+      align-self: stretch;
+    }
+    .spiral[data-on] .spiral-spine {
+      scale: 0.9;
+    }
+  }
+
   /* Belt and braces: even if [data-on] were set, reduced motion wins. */
   @media (prefers-reduced-motion: reduce) {
     .spiral[data-on] .spiral-track { min-height: 0; padding-block: 4rem 4.5rem; }

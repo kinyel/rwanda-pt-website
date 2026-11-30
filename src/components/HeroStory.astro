@@ -227,7 +227,7 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
        The same two conditions the main script checks. -->
   <script is:inline>
     (function (s) {
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(width >= 64rem), (height >= 34rem)').matches)
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(width >= 64rem), (height >= 34rem), (orientation: landscape) and (height >= 18rem)').matches)
         s.setAttribute('data-journey-live', '');
     })(document.currentScript.parentElement);
   </script>
@@ -737,11 +737,18 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
   .hs-lead {
     margin-top: 1.75rem;
   }
+  /* A pair of buttons is always a pair, side by side at every width: where
+     the column is too narrow for both labels on one line, each label wraps
+     inside its own button instead of one button dropping below the other. */
   .hs-ctas {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.75rem;
     margin-top: 2.5rem;
+  }
+  .hs-ctas :global(.btn) {
+    flex: 0 1 auto;
+    white-space: normal;
   }
 
   .hs-title {
@@ -1688,49 +1695,51 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
     animation: arrive-plain 1200ms var(--ease-out) 240ms both;
   }
 
-  /* --------------------------------- PHONE ----------------------------------- */
+  /* A short laptop screen: the tracking scene's list a step tighter, so its
+     two figures clear the step marker at the foot of the stage. */
+  @media (width >= 64rem) and (height < 820px) {
+    .hs-reports {
+      margin-top: 1.25rem;
+    }
+    .hs-report {
+      padding-block: 0.55rem;
+    }
+    .hs-specs {
+      margin-top: 1rem;
+    }
+    .hs-spec dd {
+      font-size: 1.6rem;
+    }
+  }
+
+  /* =====================================================================
+     PHONES AND SMALL TABLETS. Not the desktop stage squeezed: a layout of
+     its own, in two versions, one for each way the device is held.
+
+     UPRIGHT: the words at the top of the screen, where no browser toolbar
+     can ever cover a button, and the scene's object filling everything
+     below them, bled out past the screen's edges and rising up behind the
+     words, which sit on a fade of the ground so they always read.
+
+     SIDEWAYS: two columns, words left and object right, both centred in the
+     short screen, the type a size down so a whole scene fits in it.
+
+     Both play as the same pinned scroll story as the desktop, and every
+     pair of buttons stays a pair, side by side.
+     ===================================================================== */
   @media (width < 64rem) {
     .hero-story {
-      --u0: min(calc(100cqw / 600), calc(100cqh / 400));
+      --gutter: clamp(1.25rem, 4vw, 4.5rem);
+      /* Capped, so an upright tablet's wider stage does not blow the
+         objects up past what the screen can hold. */
+      --u0: min(calc(100cqw / 560), calc(100cqh / 430), 0.95px);
     }
     .hs-visual {
-      height: clamp(15rem, 40svh, 24rem);
-    }
-    .hero-story[data-journey-live] .hs-frame {
-      padding-bottom: 3.25rem;
-    }
-    .hero-story[data-journey-live] .hs-layer {
-      grid-template-rows: minmax(7.5rem, 1fr) auto;
-      align-content: stretch;
-      gap: 1rem;
-    }
-    .hero-story[data-journey-live] .hs-visual {
-      grid-row: 1;
-      height: 100%;
-      min-height: 0;
-    }
-    .hero-story[data-journey-live] .hs-copy {
-      grid-row: 2;
-    }
-    .hero-story[data-journey-live] .hs-floor-layer .hs-visual {
-      grid-column: 1;
-    }
-    .hero-story[data-journey-live] .hs-steps-wrap {
-      bottom: 1rem;
-    }
-    .hs-steps {
-      gap: 0.75rem;
-    }
-    .hs-step {
-      width: auto;
-      flex: 1;
-    }
-    .hs-step-label {
-      display: none;
+      height: clamp(15rem, 44svh, 26rem);
     }
 
     .hs-eyebrow {
-      margin-bottom: 0.875rem;
+      margin-bottom: 0.75rem;
       font-size: 0.6875rem;
       letter-spacing: 0.08em;
     }
@@ -1738,55 +1747,41 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       width: 1rem;
     }
     .hs-h1 {
-      font-size: clamp(2.25rem, 10vw, 2.6rem);
-      line-height: 1.06;
+      font-size: clamp(2.3rem, 10.5vw, 3.4rem);
+      line-height: 1.04;
+    }
+    .hs-h1-rest {
+      margin-top: 0.22em;
+      font-size: 0.52em;
     }
     .hs-lead,
     .hs-body {
-      margin-top: 0.875rem;
-      font-size: 1rem;
+      margin-top: 0.75rem;
+      font-size: 0.9375rem;
       line-height: 1.55;
     }
+    .hs-title-main {
+      font-size: clamp(1.9rem, 8.4vw, 2.9rem);
+    }
+
+    /* A pair of buttons stays a pair: two equal columns, and a long label
+       takes two lines inside its button rather than pushing its partner
+       onto a row of its own. */
     .hs-ctas {
-      margin-top: 1.25rem;
-      gap: 0.625rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      max-width: 28rem;
+      margin-top: 1.1rem;
     }
     .hs-ctas :global(.btn) {
       min-height: 2.875rem;
-      padding: 0.625rem 1.05rem;
-      font-size: 1rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9375rem;
+      line-height: 1.15;
+      white-space: normal;
     }
-    .hs-title-main {
-      font-size: clamp(2rem, 8.6vw, 2.5rem);
-    }
-    .hs-figure {
-      margin-top: 1rem;
-    }
-    .hs-figure :global(.hs-figure-img) {
-      width: 4.5rem;
-    }
-    .hs-reports {
-      margin-top: 1rem;
-    }
-    .hs-report {
-      grid-template-columns: 1.75rem minmax(0, 1fr);
-      gap: 0.5rem;
-      padding-block: 0.55rem;
-    }
-    .hs-report-label {
-      font-size: 1rem;
-    }
-    .hs-report-line {
-      font-size: 0.875rem;
-      line-height: 1.45;
-    }
-    .hs-specs {
-      margin-top: 1rem;
-      gap: 2rem;
-    }
-    .hs-spec dd {
-      font-size: 1.5rem;
-    }
+
     .hs-hud {
       display: none;
     }
@@ -1794,12 +1789,8 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       --w: 900;
       --d: 900;
     }
-    /* On a phone the tank has the stage's whole width, so its readout
-       is one line standing over it rather than a panel beside it. */
-    .hs-visual-tank .hs-world {
-      --k: 0.98;
-      top: 66%;
-    }
+
+    /* The tank's readout: one line standing over it, not a panel beside. */
     .hs-readout {
       --bx: 0;
       --by: 0;
@@ -1820,20 +1811,316 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       padding: 0.45rem 0.65rem;
     }
     .hs-panel-value {
-      font-size: 1rem;
+      font-size: 1.2rem;
     }
     .hs-alert {
       margin-top: 0;
     }
-    .hs-panel-value {
+
+    /* The four reports, two by two: each a short block under a hairline. */
+    .hs-reports {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1rem;
+      margin-top: 1rem;
+      border-top: 0;
+    }
+    .hs-report {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+      padding-block: 0.6rem 0.2rem;
+      border-top: 1px solid rgb(255 255 255 / 0.1);
+      border-bottom: 0;
+    }
+    .hs-report-n {
+      padding-top: 0;
+      font-size: 0.625rem;
+    }
+    .hs-report-label {
+      font-size: 0.9375rem;
+    }
+    .hs-report-line {
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+    .hs-specs {
+      gap: 1.5rem;
+      margin-top: 0.9rem;
+    }
+    .hs-spec dd {
       font-size: 1.35rem;
+    }
+
+    /* The step marker: three short bars, numbers only. */
+    .hs-steps {
+      gap: 0.5rem;
+      max-width: 15rem;
+    }
+    .hs-step {
+      width: auto;
+      flex: 1;
+      font-size: 0.625rem;
+    }
+    .hs-step-label {
+      display: none;
+    }
+
+    /* Still (no scroll story): side by side when held sideways. */
+    .hs-layer {
+      gap: 1.5rem;
+      padding-block: 3rem;
     }
   }
 
-  /* A short phone screen: the scene's copy has to fit under its object. */
-  @media (width < 64rem) and (height < 760px) {
+  /* -------------------------- UPRIGHT ---------------------------------- */
+  @media (width < 64rem) and (orientation: portrait) {
+    .hero-story[data-journey-live] .hs-frame {
+      padding-top: var(--header-h);
+      padding-bottom: 0;
+    }
+    .hero-story[data-journey-live] .hs-layer {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 0;
+      align-content: stretch;
+    }
+    .hero-story[data-journey-live] .hs-copy {
+      grid-row: 1;
+      max-width: 36rem;
+      padding-top: clamp(0.75rem, 3svh, 2rem);
+    }
+    /* The words sit on a fade of the ground, so the object can rise up
+       behind them and they still read. */
+    .hero-story[data-journey-live] .hs-copy::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -1rem calc(-1 * var(--gutter)) -3rem;
+      background: linear-gradient(to bottom, var(--ink) 0, rgb(4 5 8 / 0.94) 55%, rgb(4 5 8 / 0));
+      pointer-events: none;
+    }
+    /* The object: every pixel below the words, out to both screen edges,
+       and up behind the last of them. */
+    .hero-story[data-journey-live] .hs-visual {
+      grid-row: 2;
+      height: auto;
+      max-height: none;
+      align-self: stretch;
+      margin: -2.75rem calc(-1 * var(--gutter)) 0;
+    }
+    .hero-story[data-journey-live] .hs-floor-layer .hs-visual {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      margin: 32svh calc(-1 * var(--gutter)) 0;
+    }
+    .hero-story[data-journey-live] .hs-visual-map .hs-world {
+      --k: 1.32;
+      top: 56%;
+    }
+    .hero-story[data-journey-live] .hs-visual-tank .hs-world {
+      --k: 1.08;
+      top: 74%;
+      left: 58%;
+    }
+    .hero-story[data-journey-live] .hs-visual-unit .hs-world {
+      --k: 0.9;
+      top: 72%;
+      left: 54%;
+    }
+    .hero-story[data-journey-live] .hs-steps-wrap {
+      bottom: 1rem;
+    }
+
+    /* The fuel infographic, as a small picture-in-picture card lying over
+       the corner of the tank's stage rather than a line under the buttons. */
+    .hero-story[data-journey-live] .hs-figure {
+      position: absolute;
+      top: calc(100% + 1.75rem);
+      left: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.45rem;
+      width: 8.75rem;
+      margin: 0;
+      padding: 0.5rem;
+      border: 1px solid rgb(255 255 255 / 0.1);
+      border-radius: 0.75rem;
+      background: rgb(8 9 12 / 0.82);
+      backdrop-filter: blur(6px);
+    }
+    .hero-story[data-journey-live] .hs-figure :global(.hs-figure-img) {
+      width: 100%;
+    }
+    .hero-story[data-journey-live] .hs-figure-open {
+      font-size: 0.6875rem;
+      letter-spacing: 0.03em;
+      line-height: 1.3;
+    }
+    .hero-story[data-journey-live] .hs-figure-open svg {
+      display: none;
+    }
+
+    /* The tracking scene's two figures stand at the foot of its stage, on
+       the right, out of the unit's way. */
+    .hero-story[data-journey-live] .hs-specs {
+      position: absolute;
+      right: 0;
+      bottom: calc(-1 * (100svh - var(--header-h)) + 100% + 3.25rem);
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.6rem;
+      margin: 0;
+      text-align: right;
+    }
+  }
+
+  /* An upright tablet: the same layout with the type a size up. */
+  @media (40rem <= width < 64rem) and (orientation: portrait) {
+    .hs-lead,
+    .hs-body {
+      font-size: 1.0625rem;
+    }
+    .hs-eyebrow {
+      font-size: 0.75rem;
+    }
+    .hs-ctas :global(.btn) {
+      font-size: 1rem;
+    }
+    .hs-report-label {
+      font-size: 1.0625rem;
+    }
+    .hs-report-line {
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* A short upright screen (a small phone, or browser bars down): every
+     gap a step tighter so a scene's words keep to the top half. */
+  @media (width < 64rem) and (orientation: portrait) and (height < 700px) {
+    .hs-lead,
+    .hs-body {
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .hs-h1 {
+      font-size: clamp(2.1rem, 9.6vw, 2.6rem);
+    }
+    .hs-title-main {
+      font-size: clamp(1.75rem, 7.8vw, 2.2rem);
+    }
+    .hs-report-line {
+      font-size: 0.75rem;
+    }
     .hero-story[data-journey-live] .hs-specs {
       display: none;
+    }
+    .hero-story[data-journey-live] .hs-visual-unit .hs-world {
+      --k: 0.8;
+      top: 76%;
+    }
+    .hs-readout {
+      --bz: 286;
+    }
+  }
+
+  /* -------------------------- SIDEWAYS --------------------------------- */
+  @media (width < 64rem) and (orientation: landscape) {
+    .hero-story {
+      --u0: min(calc(100cqw / 600), calc(100cqh / 440));
+    }
+    .hs-layer {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      align-items: center;
+    }
+    .hs-visual {
+      height: 72svh;
+    }
+    .hero-story[data-journey-live] .hs-frame {
+      padding-top: var(--header-h);
+      padding-bottom: 1.5rem;
+    }
+    .hero-story[data-journey-live] .hs-layer {
+      grid-template-rows: minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+    .hero-story[data-journey-live] .hs-copy {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .hero-story[data-journey-live] .hs-visual,
+    .hero-story[data-journey-live] .hs-floor-layer .hs-visual {
+      grid-column: 2;
+      grid-row: 1;
+      height: 100%;
+      max-height: none;
+    }
+    .hero-story[data-journey-live] .hs-steps-wrap {
+      bottom: 0.5rem;
+    }
+
+    .hs-eyebrow {
+      margin-bottom: 0.5rem;
+      font-size: 0.6875rem;
+    }
+    .hs-h1 {
+      font-size: clamp(1.75rem, 4.4vw, 2.5rem);
+    }
+    .hs-title-main {
+      font-size: clamp(1.45rem, 3.8vw, 2.1rem);
+    }
+    .hs-lead,
+    .hs-body {
+      margin-top: 0.5rem;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+    .hs-ctas {
+      margin-top: 0.75rem;
+    }
+    .hs-ctas :global(.btn) {
+      min-height: 2.375rem;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.8125rem;
+    }
+    .hs-figure {
+      margin-top: 0.6rem;
+      gap: 0.6rem;
+    }
+    .hs-figure :global(.hs-figure-img) {
+      width: 3.25rem;
+    }
+    .hs-figure-open {
+      font-size: 0.6875rem;
+      letter-spacing: 0.03em;
+    }
+    .hs-reports {
+      margin-top: 0.5rem;
+    }
+    .hs-report {
+      padding-block: 0.4rem 0.1rem;
+    }
+    .hs-report-label {
+      font-size: 0.8125rem;
+    }
+    .hs-report-line {
+      font-size: 0.6875rem;
+      line-height: 1.35;
+    }
+    .hero-story[data-journey-live] .hs-specs {
+      display: none;
+    }
+    .hs-visual-tank .hs-world {
+      top: 70%;
+    }
+    .hs-readout {
+      --bz: 300;
+    }
+    .hs-visual-map .hs-world {
+      --k: 1.25;
+      top: 54%;
+    }
+    .hs-visual-unit .hs-world {
+      --k: 0.84;
+      top: 68%;
     }
   }
 
@@ -1873,7 +2160,7 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
        empty moment between them is a single beat, not a gap. */
     const FADE = 0.02;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const room = window.matchMedia('(width >= 64rem), (height >= 34rem)');
+    const room = window.matchMedia('(width >= 64rem), (height >= 34rem), (orientation: landscape) and (height >= 18rem)');
 
     const scenes = [...root.querySelectorAll<HTMLElement>('[data-scene]')];
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];

@@ -122,6 +122,16 @@ const { locale, eyebrow, title, lead, chips, crumbs, scene, compact = false } = 
     }
   }
 
+  /* A PHONE HELD SIDEWAYS is wide and very short: a band under the
+     heading would sit below the first screen, so the scene goes beside the
+     copy, as on a laptop, with the columns sized for the narrower width. */
+  @media (40rem <= width < 64rem) and (orientation: landscape) {
+    .pagehero-body-scene {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+      gap: 1.5rem;
+    }
+  }
+
   /* COMPACT. On a phone and a tablet the scene floats in the hero's top
      corner, beside the breadcrumb and the eyebrow, and rises into the empty
      padding above them. Those two lines are short, so they lose nothing to

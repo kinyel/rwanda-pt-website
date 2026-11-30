@@ -30,7 +30,7 @@ const current = trail.pop()!;
     {
       trail.map((crumb) => (
         <li class="flex items-center gap-2">
-          <a href={localizePath(crumb.href, locale)} class={`transition-colors duration-[--duration-fast] ${linkTone}`}>
+          <a href={localizePath(crumb.href, locale)} class={`-my-1.5 inline-block py-1.5 transition-colors duration-[--duration-fast] ${linkTone}`}>
             {crumb.name}
           </a>
           <span class={sepTone} aria-hidden="true">/</span>
