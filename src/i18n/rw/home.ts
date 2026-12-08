@@ -82,7 +82,7 @@ export const home: Translation<Dictionary['home']> = {
   trust: {
     eyebrow: 'Impamvu abakiriya batwizera',
     licensed: { title: 'Twemewe na RURA', body: 'Dufite uruhushya rwuzuye rwo gutanga serivisi zo gukurikirana ibinyabiziga hakoreshejwe GPS n’ikoranabuhanga rya telematiki mu Rwanda.' },
-    warranty: { title: 'Garanti igera ku myaka 5', body: 'Imwe muri garanti ndende muri uru rwego, ikubiyemo inenge z’ibikoresho n’imikorere yabyo.' },
+    warranty: { title: 'Garanti yongerewe igihe', body: 'Imwe muri garanti ndende muri uru rwego, ikubiyemo inenge z’ibikoresho n’imikorere yabyo.' },
     support: { title: 'PrimeCARE amasaha 24 kuri 24', body: 'Umurongo w’ubufasha usubiza isaha iyo ari yo yose, kuri telefoni, kuri WhatsApp, cyangwa kuri imeyili.' },
     experience: { title: 'Imyaka irenga 15 muri telematiki', body: 'Dukorera mu bihugu bitanu, kandi tumaze imyaka irenga icumi dutanga serivisi muri uru rwego.' },
   },

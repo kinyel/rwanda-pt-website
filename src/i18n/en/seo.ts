@@ -24,7 +24,7 @@ export const seo = {
   home: {
     title: 'Vehicle Tracking & Fleet Management in Rwanda | PrimeTrack',
     description:
-      'GPS vehicle tracking, fleet management, video telematics and fuel monitoring in Rwanda. Licensed by RURA, 24/7 PrimeCARE support, warranty up to 5 years.',
+      'GPS vehicle tracking, fleet management, video telematics and fuel monitoring in Rwanda. Licensed by RURA, 24/7 PrimeCARE support, extended warranty.',
   },
   videoTracking: {
     title: 'Vehicle Video Telematics & CCTV Systems Rwanda | PrimeTrack',
@@ -82,9 +82,9 @@ export const seo = {
       'RURA-licensed, 24/7 PrimeCARE support, hardware built for African conditions, AI-driven telematics and one of the longest warranties in the industry.',
   },
   warranty: {
-    title: 'Prime Warranties | Up to 5-Year Cover | PrimeTrack Rwanda',
+    title: 'Prime Warranties | Extended Warranty | PrimeTrack Rwanda',
     description:
-      'PrimeTrack products carry a warranty of up to five years for the original purchaser, covering defects in materials and workmanship under normal use.',
+      'PrimeTrack products carry an extended warranty for the original purchaser, covering defects in materials and workmanship under normal use.',
   },
   careers: {
     title: 'Careers at PrimeTrack Rwanda | Join the Team',

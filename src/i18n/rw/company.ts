@@ -53,9 +53,9 @@ export const companyPages: Translation<Dictionary['companyPages']> = {
 
   warranty: {
     eyebrow: 'Garanti za Prime',
-    title: 'Garanti igera ku myaka itanu',
+    title: 'Garanti yongerewe igihe',
     lead:
-      'PrimeTrack iha umuguzi wa mbere garanti yuzuye igera ku myaka itanu, yemeza ko ibicuruzwa byacu nta nenge bifite mu bikoresho no mu mikorere yabyo iyo bikoreshejwe mu buryo busanzwe kandi bukwiye.',
+      'PrimeTrack iha umuguzi wa mbere garanti yuzuye yongerewe igihe, yemeza ko ibicuruzwa byacu nta nenge bifite mu bikoresho no mu mikorere yabyo iyo bikoreshejwe mu buryo busanzwe kandi bukwiye.',
     intro:
       'Mu gihe cya garanti, PrimeTrack izasana cyangwa isimbuze igicuruzwa icyo ari cyo cyose kigaragayeho inenge yo mu ruganda, nta kiguzi ku mukiriya. Amabwiriza yose ari hepfo.',
     coveredTitle: 'Ibyo garanti ikubiyemo',

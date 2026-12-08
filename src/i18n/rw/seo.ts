@@ -16,7 +16,7 @@ export const seo: Translation<Dictionary['seo']> = {
   home: {
     title: 'Gukurikirana Ibinyabiziga hakoreshejwe GPS mu Rwanda | PrimeTrack',
     description:
-      'Gukurikirana ibinyabiziga hakoreshejwe GPS, kubicunga, amashusho na lisansi mu Rwanda. Twemewe na RURA, ubufasha bwa PrimeCARE 24/7, garanti kugeza ku myaka 5.',
+      'Gukurikirana ibinyabiziga hakoreshejwe GPS, kubicunga, amashusho na lisansi mu Rwanda. Twemewe na RURA, ubufasha bwa PrimeCARE 24/7, garanti yongerewe igihe.',
   },
   videoTracking: {
     title: 'Kamera n’Amashusho by’Ibinyabiziga mu Rwanda | PrimeTrack',
@@ -74,9 +74,9 @@ export const seo: Translation<Dictionary['seo']> = {
       'Twemewe na RURA, ubufasha bwa PrimeCARE 24/7, ibikoresho byubakiwe imiterere ya Afurika, telematiki ishingiye kuri AI n’imwe muri garanti ndende muri uru rwego.',
   },
   warranty: {
-    title: 'Garanti za Prime | Kugeza ku Myaka 5 | PrimeTrack Rwanda',
+    title: 'Garanti za Prime | Garanti Yongerewe Igihe | PrimeTrack Rwanda',
     description:
-      'Ibicuruzwa bya PrimeTrack bifite garanti igera ku myaka itanu ku muguzi wa mbere, ikubiyemo inenge mu bikoresho no mu mikorere iyo bikoreshejwe mu buryo busanzwe.',
+      'Ibicuruzwa bya PrimeTrack bifite garanti yongerewe igihe ku muguzi wa mbere, ikubiyemo inenge mu bikoresho no mu mikorere iyo bikoreshejwe mu buryo busanzwe.',
   },
   careers: {
     title: 'Akazi muri PrimeTrack Rwanda | Injira mu Itsinda',

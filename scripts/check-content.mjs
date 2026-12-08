@@ -56,11 +56,13 @@ for (const [file, text] of sources) {
   });
 }
 
-/* --- Rule 2: Rwanda's warranty is up to 5 years, never Nigeria's 3. ---- */
-const warrantyWrong = /\b3[- ]year warranty|\bthree[- ]year warranty/i;
+/* --- Rule 2: the warranty is "extended", never a number of years. --------
+   PrimeTrack's decision, December 2026: the site says "extended warranty"
+   and gives no length, so neither Nigeria's 3 years nor the former 5. */
+const warrantyWrong = /\b(\d+|one|two|three|four|five|six|seven|ten)[- ]years?[- ](warranty|cover)\b|\bwarrant(y|ies)\b[^.]{0,40}\b(up to|of) (\d+|five|three) years\b/i;
 for (const [file, text] of sources) {
   if (warrantyWrong.test(text)) {
-    errors.push(`${relative(root, file)}  states a 3-year warranty. Rwanda publishes up to 5 years.`);
+    errors.push(`${relative(root, file)}  states a warranty length in years. The site says "extended warranty".`);
   }
 }
 

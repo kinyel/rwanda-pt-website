@@ -296,7 +296,7 @@ Usually deliberate: brand and product names, figures, addresses. Confirm each.
 | `home.trust.eyebrow` | Why operators trust us | Impamvu abakiriya batwizera |
 | `home.trust.licensed.title` | Licensed by RURA | Twemewe na RURA |
 | `home.trust.licensed.body` | Fully licensed in Rwanda to provide GPS vehicle tracking and telematics services. | Dufite uruhushya rwuzuye rwo gutanga serivisi zo gukurikirana ibinyabiziga hakoreshejwe GPS n’ikoranabuhanga rya telematiki mu Rwanda. |
-| `home.trust.warranty.title` | Up to 5-year warranty | Garanti igera ku myaka 5 |
+| `home.trust.warranty.title` | Extended warranty | Garanti yongerewe igihe |
 | `home.trust.warranty.body` | One of the longest warranties in the industry, covering defects in materials and workmanship. | Imwe muri garanti ndende muri uru rwego, ikubiyemo inenge z’ibikoresho n’imikorere yabyo. |
 | `home.trust.support.title` | 24/7 PrimeCARE | PrimeCARE amasaha 24 kuri 24 |
 | `home.trust.support.body` | A support line that answers at any hour, on the phone, on WhatsApp, or by email. | Umurongo w’ubufasha usubiza isaha iyo ari yo yose, kuri telefoni, kuri WhatsApp, cyangwa kuri imeyili. |
@@ -737,8 +737,8 @@ Usually deliberate: brand and product names, figures, addresses. Confirm each.
 | `companyPages.whyChoose.advantages.values.title` | Our core values spell P.R.I.M.E. | Indangagaciro zacu zandika P.R.I.M.E. |
 | `companyPages.whyChoose.advantages.values.body` | Performance, Reliability, Innovation, Multi-functionality, Efficiency. | Imikorere (Performance), Kwizerwa (Reliability), Guhanga udushya (Innovation), Gukora byinshi (Multi-functionality), Gukora neza (Efficiency). |
 | `companyPages.warranty.eyebrow` | Prime warranties | Garanti za Prime |
-| `companyPages.warranty.title` | Warranty cover of up to five years | Garanti igera ku myaka itanu |
-| `companyPages.warranty.lead` | PrimeTrack offers a comprehensive warranty to the original purchaser of up to five years, guaranteeing that our products are free from defects in materials and workmanship under normal and proper use. | PrimeTrack iha umuguzi wa mbere garanti yuzuye igera ku myaka itanu, yemeza ko ibicuruzwa byacu nta nenge bifite mu bikoresho no mu mikorere yabyo iyo bikoreshejwe mu buryo busanzwe kandi bukwiye. |
+| `companyPages.warranty.title` | Extended warranty cover | Garanti yongerewe igihe |
+| `companyPages.warranty.lead` | PrimeTrack offers a comprehensive extended warranty to the original purchaser, guaranteeing that our products are free from defects in materials and workmanship under normal and proper use. | PrimeTrack iha umuguzi wa mbere garanti yuzuye yongerewe igihe, yemeza ko ibicuruzwa byacu nta nenge bifite mu bikoresho no mu mikorere yabyo iyo bikoreshejwe mu buryo busanzwe kandi bukwiye. |
 | `companyPages.warranty.intro` | During the warranty period, PrimeTrack will repair or replace any product showing a factory defect at no cost to the client. The full terms are below. | Mu gihe cya garanti, PrimeTrack izasana cyangwa isimbuze igicuruzwa icyo ari cyo cyose kigaragayeho inenge yo mu ruganda, nta kiguzi ku mukiriya. Amabwiriza yose ari hepfo. |
 | `companyPages.warranty.coveredTitle` | What is covered | Ibyo garanti ikubiyemo |
 | `companyPages.warranty.covered[0]` | The warranty applies to products sold through PrimeTrack's authorised representatives or distribution channels. | Garanti ireba ibicuruzwa byagurishijwe binyuze ku bahagarariye PrimeTrack babyemerewe cyangwa ku nzira zemewe zo kubikwirakwiza. |
@@ -986,7 +986,7 @@ Usually deliberate: brand and product names, figures, addresses. Confirm each.
 | Key | English | Kinyarwanda |
 | --- | --- | --- |
 | `seo.home.title` | Vehicle Tracking & Fleet Management in Rwanda \| PrimeTrack | Gukurikirana Ibinyabiziga hakoreshejwe GPS mu Rwanda \| PrimeTrack |
-| `seo.home.description` | GPS vehicle tracking, fleet management, video telematics and fuel monitoring in Rwanda. Licensed by RURA, 24/7 PrimeCARE support, warranty up to 5 years. | Gukurikirana ibinyabiziga hakoreshejwe GPS, kubicunga, amashusho na lisansi mu Rwanda. Twemewe na RURA, ubufasha bwa PrimeCARE 24/7, garanti kugeza ku myaka 5. |
+| `seo.home.description` | GPS vehicle tracking, fleet management, video telematics and fuel monitoring in Rwanda. Licensed by RURA, 24/7 PrimeCARE support, extended warranty. | Gukurikirana ibinyabiziga hakoreshejwe GPS, kubicunga, amashusho na lisansi mu Rwanda. Twemewe na RURA, ubufasha bwa PrimeCARE 24/7, garanti yongerewe igihe. |
 | `seo.videoTracking.title` | Vehicle Video Telematics & CCTV Systems Rwanda \| PrimeTrack | Kamera n’Amashusho by’Ibinyabiziga mu Rwanda \| PrimeTrack |
 | `seo.videoTracking.description` | AI-enabled vehicle CCTV for Rwandan fleets: four weatherproof cameras, ADAS driver assistance, blind-spot mitigation and 256GB to 4TB recording. | Kamera z’ibinyabiziga zifite AI: kamera enye zidapfa n’imvura, ADAS ifasha umushoferi, kwirinda ahatagaragara n’ububiko bwa 256GB kugeza kuri 4TB. |
 | `seo.primesolar.title` | Solar GPS Truck Trackers in Rwanda \| PrimeSOLAR by PrimeTrack | Ibikoresho bya GPS by’Amakamyo bikoresha Izuba \| PrimeSOLAR |
@@ -1009,8 +1009,8 @@ Usually deliberate: brand and product names, figures, addresses. Confirm each.
 | `seo.contact.description` | PrimeTrack Rwanda, 4th Floor Tower A, Yyussa City Centre, Kigali. Call or WhatsApp +250 793 017 263, or email admin@primetrack.rw. PrimeCARE answers 24/7. | PrimeTrack Rwanda, Igorofa rya 4, Tower A, Yyussa City Centre, Kigali. Hamagara cyangwa WhatsApp +250 793 017 263, cyangwa imeyili admin@primetrack.rw. PrimeCARE isubiza 24/7. |
 | `seo.whyChoose.title` | Why Choose PrimeTrack Rwanda \| 7 Advantages | Impamvu Wahitamo PrimeTrack Rwanda \| Ibyiza 7 |
 | `seo.whyChoose.description` | RURA-licensed, 24/7 PrimeCARE support, hardware built for African conditions, AI-driven telematics and one of the longest warranties in the industry. | Twemewe na RURA, ubufasha bwa PrimeCARE 24/7, ibikoresho byubakiwe imiterere ya Afurika, telematiki ishingiye kuri AI n’imwe muri garanti ndende muri uru rwego. |
-| `seo.warranty.title` | Prime Warranties \| Up to 5-Year Cover \| PrimeTrack Rwanda | Garanti za Prime \| Kugeza ku Myaka 5 \| PrimeTrack Rwanda |
-| `seo.warranty.description` | PrimeTrack products carry a warranty of up to five years for the original purchaser, covering defects in materials and workmanship under normal use. | Ibicuruzwa bya PrimeTrack bifite garanti igera ku myaka itanu ku muguzi wa mbere, ikubiyemo inenge mu bikoresho no mu mikorere iyo bikoreshejwe mu buryo busanzwe. |
+| `seo.warranty.title` | Prime Warranties \| Extended Warranty \| PrimeTrack Rwanda | Garanti za Prime \| Garanti Yongerewe Igihe \| PrimeTrack Rwanda |
+| `seo.warranty.description` | PrimeTrack products carry an extended warranty for the original purchaser, covering defects in materials and workmanship under normal use. | Ibicuruzwa bya PrimeTrack bifite garanti yongerewe igihe ku muguzi wa mbere, ikubiyemo inenge mu bikoresho no mu mikorere iyo bikoreshejwe mu buryo busanzwe. |
 | `seo.careers.title` | Careers at PrimeTrack Rwanda \| Join the Team | Akazi muri PrimeTrack Rwanda \| Injira mu Itsinda |
 | `seo.careers.description` | PrimeTrack Rwanda is looking for people who create exceptional value. Send your résumé to admin@primetrack.rw and tell us what you would bring. | PrimeTrack Rwanda irashaka abantu bahanga agaciro kadasanzwe. Ohereza umwirondoro wawe kuri admin@primetrack.rw utubwire icyo wazana. |
 | `seo.tools.title` | Support Manuals & Documents \| PrimeTrack Rwanda | Amabwiriza n’Inyandiko z’Ubufasha \| PrimeTrack Rwanda |

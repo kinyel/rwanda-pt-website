@@ -61,9 +61,9 @@ export const companyPages = {
 
   warranty: {
     eyebrow: 'Prime warranties',
-    title: 'Warranty cover of up to five years',
+    title: 'Extended warranty cover',
     lead:
-      'PrimeTrack offers a comprehensive warranty to the original purchaser of up to five years, guaranteeing that our products are free from defects in materials and workmanship under normal and proper use.',
+      'PrimeTrack offers a comprehensive extended warranty to the original purchaser, guaranteeing that our products are free from defects in materials and workmanship under normal and proper use.',
     intro:
       'During the warranty period, PrimeTrack will repair or replace any product showing a factory defect at no cost to the client. The full terms are below.',
     coveredTitle: 'What is covered',

@@ -59,18 +59,20 @@ export const company = {
     { key: 'linkedin', name: 'LinkedIn', url: 'https://www.linkedin.com/company/primetrack-telematics-nigeria-ltd./' },
     { key: 'twitter', name: 'Twitter', url: 'https://twitter.com/PrimeTrack' },
     { key: 'instagram', name: 'Instagram', url: 'https://www.instagram.com/primetracktelematics/' },
-    { key: 'tiktok', name: 'TikTok', url: null },
+    { key: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/@primetrack_rwanda' },
     { key: 'youtube', name: 'YouTube', url: null },
   ],
 
   /* The profiles named in the Organization structured data (schema.org
-     `sameAs`). Kept exactly as it was, Facebook included, so the footer's
-     icons can change without moving the structured data. */
+     `sameAs`). Kept as it was, Facebook included, so the footer's icons can
+     change without moving the structured data; TikTok added December 2026
+     at PrimeTrack's request. */
   sameAs: [
     'https://www.instagram.com/primetracktelematics/',
     'https://twitter.com/PrimeTrack',
     'https://facebook.com/primetrackltd',
     'https://www.linkedin.com/company/primetrack-telematics-nigeria-ltd./',
+    'https://www.tiktok.com/@primetrack_rwanda',
   ],
 
   /* Headline figures — audit source: the homepage Elementor counters
@@ -86,11 +88,6 @@ export const company = {
    *  "fully licensed in Rwanda by RURA". Nigeria's equivalent claim is NCC;
    *  the two must never be swapped. */
   regulator: 'RURA',
-
-  /** Audit source: /prime-warranties/ — "a comprehensive warranty to the
-   *  original purchaser of up to 5 years". Rwanda's term differs from
-   *  Nigeria's 3 years. A build-time check enforces this string site-wide. */
-  warrantyYears: 5,
 
   /** The 24/7 support brand. Audit source: site-wide footer. */
   supportBrand: 'PrimeCARE',
@@ -120,28 +117,28 @@ export const ACTIVE_COUNTRY: CountryCode = 'RWA';
    Where each logo came from: CIMERWA, LOLC Unguka Finance, Oryx Energies,
    LuxDev and Practical Action from the organisations' own websites; UNHCR,
    Savvy, Western Seed and AEE Rwanda (the African Enterprise mark) from the
-   live primetrack.rw client carousel. */
+   live primetrack.rw client carousel. Added December 2026 from links
+   PrimeTrack supplied: Agri Value Chain, MCT Global, DriveLink, IPFG and
+   Salama Machine from their own websites; Primate Safaris from its Rwanda
+   tourism regulation profile; Alpha Choice from its Facebook page; DSP
+   from dspdoha.com (the DSP Doha mark, confirmed by PrimeTrack). */
 export const clients: readonly { name: string; logo?: string }[] = [
-  { name: 'DSP Rwanda' },
+  { name: 'DSP Rwanda', logo: 'dsp' },
   { name: 'Prime Cement (CIMERWA)', logo: 'cimerwa' },
   { name: 'LOLC Unguka Finance', logo: 'lolcUngukaFinance' },
-  { name: 'IPFG' },
+  { name: 'IPFG', logo: 'ipfg' },
   { name: 'UNHCR, the UN Refugee Agency', logo: 'unhcr' },
   { name: 'Savvy Tours & Travel Agency', logo: 'savvy' },
-  { name: 'Primate Safaris Ltd' },
-  { name: 'Multitools Hardware Ltd' },
-  { name: 'Agri Value Chain Ltd' },
+  { name: 'Primate Safaris Ltd', logo: 'primateSafaris' },
+  { name: 'Agri Value Chain Ltd', logo: 'agriValueChain' },
   { name: 'Oryx Energies Rwanda', logo: 'oryxEnergies' },
-  { name: 'Linking General Car Rental Limited' },
   { name: 'AEE Rwanda', logo: 'aeeRwanda' },
-  { name: 'Alpha Choice Rwanda Ltd' },
-  { name: 'Bash Auto' },
-  { name: 'DriveLink Ltd' },
-  { name: 'Green Tours and Travels Company Ltd' },
+  { name: 'Alpha Choice Rwanda Ltd', logo: 'alphaChoice' },
+  { name: 'DriveLink Ltd', logo: 'drivelink' },
   { name: 'LuxDev', logo: 'luxdev' },
-  { name: 'MCT Global' },
+  { name: 'MCT Global', logo: 'mctGlobal' },
   { name: 'Practical Action', logo: 'practicalAction' },
-  { name: 'Salama Machine Ltd' },
+  { name: 'Salama Machine Ltd', logo: 'salamaMachine' },
   { name: 'Western Seed Company Ltd', logo: 'westernSeed' },
 ];
 

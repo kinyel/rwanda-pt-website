@@ -47,6 +47,14 @@ import clientAeeRwanda from '../assets/images/clients/client-aee-rwanda.png';
 import clientLuxdev from '../assets/images/clients/client-luxdev.png';
 import clientPracticalAction from '../assets/images/clients/client-practical-action.png';
 import clientWesternSeed from '../assets/images/clients/client-western-seed.png';
+import clientDsp from '../assets/images/clients/client-dsp.png';
+import clientPrimateSafaris from '../assets/images/clients/client-primate-safaris.png';
+import clientAgriValueChain from '../assets/images/clients/client-agri-value-chain.png';
+import clientAlphaChoice from '../assets/images/clients/client-alpha-choice.png';
+import clientDrivelink from '../assets/images/clients/client-drivelink.png';
+import clientMctGlobal from '../assets/images/clients/client-mct-global.png';
+import clientIpfg from '../assets/images/clients/client-ipfg.png';
+import clientSalamaMachine from '../assets/images/clients/client-salama-machine.png';
 
 import industryConstruction from '../assets/images/industries/construction.webp';
 import industryFoodAndBeverage from '../assets/images/industries/food-and-beverage.webp';
@@ -91,6 +99,14 @@ export const clientLogoFiles: Record<string, ImageMetadata> = {
   luxdev: clientLuxdev,
   practicalAction: clientPracticalAction,
   westernSeed: clientWesternSeed,
+  dsp: clientDsp,
+  primateSafaris: clientPrimateSafaris,
+  agriValueChain: clientAgriValueChain,
+  alphaChoice: clientAlphaChoice,
+  drivelink: clientDrivelink,
+  mctGlobal: clientMctGlobal,
+  ipfg: clientIpfg,
+  salamaMachine: clientSalamaMachine,
 };
 
 /**

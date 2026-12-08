@@ -107,7 +107,7 @@ export const home = {
   trust: {
     eyebrow: 'Why operators trust us',
     licensed: { title: 'Licensed by RURA', body: 'Fully licensed in Rwanda to provide GPS vehicle tracking and telematics services.' },
-    warranty: { title: 'Up to 5-year warranty', body: 'One of the longest warranties in the industry, covering defects in materials and workmanship.' },
+    warranty: { title: 'Extended warranty', body: 'One of the longest warranties in the industry, covering defects in materials and workmanship.' },
     support: { title: '24/7 PrimeCARE', body: 'A support line that answers at any hour, on the phone, on WhatsApp, or by email.' },
     experience: { title: '15+ years in telematics', body: 'Operating across five countries, with over a decade of service in the industry.' },
   },
