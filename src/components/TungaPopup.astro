@@ -1,0 +1,595 @@
+---
+/**
+ * The Tunga Taxi pop-up. Every setting and every word lives in
+ * src/config/popup.ts; this file only draws and runs it.
+ *
+ * NOT PAGE CONTENT. The markup ships inside a <template>, which the browser
+ * parses but does not render and search engines do not read as the page's
+ * text, so the promotion is not indexed on every page of the site. The script
+ * clones it into the page only when it is time to show it.
+ *
+ * WHEN IT APPEARS. After the page has loaded and gone idle, after the visitor
+ * has answered the cookie notice (so the two never stand on screen together),
+ * and then after `delayMs`. At most once per session; after a close it stays
+ * away for `suppressDaysAfterClose` days, after a WhatsApp tap for
+ * `suppressDaysAfterClick`. Never on the pages in `excludedPaths`.
+ *
+ * WHAT IT REMEMBERS. The site's cookie notice promises to store only the
+ * visitor's cookie choice and, with consent, their language. So the 7 and 30
+ * day suppression is written to the device only for a visitor who accepted
+ * cookies; anyone else gets "once per session" and nothing kept beyond it.
+ * Every storage call is guarded: where storage fails, it shows once per page
+ * view at most.
+ *
+ * TWO SHAPES. Desktop: a centred dialog over a dimmed backdrop, modal, focus
+ * kept inside it. Under 768px: a sheet at the foot of the screen, at most
+ * half its height, with no backdrop and the page behind it still usable
+ * (not modal), which keeps it clear of Google's intrusive-interstitial rule.
+ *
+ * Fixed position throughout: it cannot move the page (no layout shift), and
+ * nothing of it exists until after load, so it cannot touch LCP.
+ */
+import { popupConfig } from '../config/popup';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** The page's site path, without the /rw/ prefix (BaseLayout's `path`). */
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const cfg = popupConfig;
+const claim = cfg.partnerClaim ? cfg.partnerClaim[locale] : '';
+const copy = cfg.copy[locale];
+const offer = cfg.offer[locale].trim();
+
+const render =
+  cfg.enabled &&
+  Boolean(claim) &&
+  (locale !== 'rw' || cfg.showOnKinyarwanda) &&
+  !cfg.excludedPaths.includes(path);
+
+/* The headline's sentences, so on a wide screen each can take a line of its
+   own ("The tracking behind Tunga Taxi." / "Now for your vehicle."). */
+const headlineParts = copy.headline.split(/(?<=\.)\s+/);
+
+const wa = (message: string) => `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+/* Read by the script from the template's data attributes, so it imports
+   nothing from the config and stays a few hundred bytes. */
+const settings = JSON.stringify({
+  delay: cfg.delayMs,
+  closeDays: cfg.suppressDaysAfterClose,
+  clickDays: cfg.suppressDaysAfterClick,
+  excluded: cfg.excludedPaths,
+});
+---
+
+{
+  render && (
+    <template id="tunga-popup" data-settings={settings}>
+      <div class="tp" role="dialog" aria-labelledby="tp-title" aria-describedby="tp-text" data-tp>
+        <div class="tp-backdrop" data-tp-backdrop />
+        <div class="tp-panel" data-tp-panel>
+          <button type="button" class="tp-close" aria-label={copy.close} data-tp-close>
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true" focusable="false">
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <p class="tp-badge">
+            <span class="tp-badge-dot" aria-hidden="true" />
+            {claim}
+          </p>
+          <h2 id="tp-title" class="tp-title">
+            {headlineParts.map((part, i) => (
+              <>
+                {i > 0 && ' '}
+                <span class="tp-title-line">{part}</span>
+              </>
+            ))}
+          </h2>
+          <p id="tp-text" class="tp-text">{copy.subtext}</p>
+
+          <ul class="tp-benefits">
+            {copy.benefits.map((benefit) => (
+              <li>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                {benefit}
+              </li>
+            ))}
+          </ul>
+
+          {offer && (
+            <p class="tp-offer" data-tp-offer data-ends={cfg.offerEndsOn}>
+              {offer}
+            </p>
+          )}
+
+          <div class="tp-actions">
+            <a
+              class="btn btn-primaryInk btn-lg tp-primary"
+              href={wa(copy.primaryMessage)}
+              target="_blank"
+              rel="noopener"
+              data-tp-cta="owner"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"
+                />
+              </svg>
+              {copy.primaryCta}
+            </a>
+
+            <div class="tp-foot">
+              <a class="tp-secondary" href={wa(copy.secondaryMessage)} target="_blank" rel="noopener" data-tp-cta="fleet">
+                {copy.secondaryCta}
+                <span aria-hidden="true">→</span>
+              </a>
+              <button type="button" class="tp-dismiss" data-tp-dismiss>
+                {copy.dismiss}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  )
+}
+
+<style>
+  .tp {
+    --tp-ink: #0b0d11;
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    pointer-events: none;
+  }
+  .tp-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(4 5 8 / 0.62);
+    backdrop-filter: blur(3px);
+    pointer-events: auto;
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+  .tp-panel {
+    position: relative;
+    width: min(100%, 38rem);
+    max-height: calc(100svh - 2.5rem);
+    overflow-y: auto;
+    padding: 2.25rem 2.5rem 1.75rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 1.25rem;
+    color: #fff;
+    background:
+      radial-gradient(90% 60% at 100% 0%, rgb(243 93 1 / 0.2), transparent 70%),
+      var(--tp-ink);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.4),
+      0 40px 90px -30px rgb(0 0 0 / 0.8);
+    pointer-events: auto;
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition:
+      opacity 280ms var(--ease-out),
+      translate 380ms var(--ease-out);
+  }
+  /* The thin orange line along the top edge: the site's accent, once. */
+  .tp-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 2.5rem;
+    right: 2.5rem;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-prime-500), rgb(255 140 0 / 0));
+  }
+  .tp[data-open] .tp-backdrop,
+  .tp[data-open] .tp-panel {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .tp-close {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: var(--color-ink-300);
+    transition:
+      color 160ms ease,
+      background-color 160ms ease;
+  }
+  .tp-close:hover {
+    color: #fff;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .tp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: 2.5rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid rgb(255 125 41 / 0.45);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-prime-400);
+  }
+  .tp-badge-dot {
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--color-prime-500);
+    box-shadow: 0 0 0 3px rgb(243 93 1 / 0.22);
+  }
+  .tp-title {
+    margin-top: 1rem;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    color: #fff;
+  }
+  /* Wide screens: one sentence per line. */
+  @media (width >= 48rem) {
+    .tp-title-line {
+      display: block;
+    }
+  }
+  .tp-text {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--color-ink-300);
+  }
+  .tp-benefits {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1.1rem;
+  }
+  .tp-benefits li {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .tp-benefits svg {
+    flex: none;
+    color: var(--color-prime-400);
+  }
+  .tp-offer {
+    margin-top: 1rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.6rem;
+    background: rgb(243 93 1 / 0.14);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #ffd2b0;
+  }
+  .tp-primary {
+    width: 100%;
+    margin-top: 1.4rem;
+    white-space: normal;
+  }
+  .tp-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.9rem;
+  }
+  .tp-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 125 41 / 0.6);
+    text-underline-offset: 4px;
+  }
+  .tp-secondary:hover {
+    text-decoration-color: var(--color-prime-400);
+  }
+  .tp-dismiss {
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-300);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .tp-dismiss:hover {
+    color: #fff;
+  }
+  .tp :focus-visible {
+    outline: 2px solid var(--color-prime-400);
+    outline-offset: 3px;
+  }
+
+  /* UNDER 768px: a sheet at the foot of the screen, no more than half its
+     height, with no backdrop. The page above it stays usable: the dialog's
+     own box only covers the sheet. */
+  @media (width < 48rem) {
+    .tp {
+      inset: auto 0 0;
+      display: block;
+      padding: 0;
+    }
+    .tp-backdrop {
+      display: none;
+    }
+    .tp-panel {
+      width: 100%;
+      max-height: 50svh;
+      padding: 1.15rem 1.15rem 1rem;
+      border-width: 1px 0 0;
+      border-radius: 1.25rem 1.25rem 0 0;
+      box-shadow: 0 -18px 50px -20px rgb(0 0 0 / 0.7);
+      translate: 0 100%;
+      padding-bottom: 0;
+    }
+    .tp-panel::before {
+      left: 50%;
+      right: auto;
+      width: 2.5rem;
+      top: 0.45rem;
+      translate: -50% 0;
+      background: rgb(255 255 255 / 0.22);
+    }
+    .tp-close {
+      top: 0.55rem;
+      right: 0.55rem;
+    }
+    .tp-badge {
+      font-size: 0.75rem;
+      padding: 0.3rem 0.65rem;
+      margin-top: 0.2rem;
+    }
+    .tp-title {
+      margin-top: 0.6rem;
+      font-size: 1.25rem;
+    }
+    .tp-text {
+      margin-top: 0.4rem;
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+    /* The three benefits as one wrapped row of short chips. */
+    .tp-benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.85rem;
+      margin-top: 0.55rem;
+    }
+    .tp-benefits li {
+      font-size: 0.8125rem;
+      gap: 0.35rem;
+    }
+    /* The button and the "fleet / Not now" row stay pinned to the foot of
+       the sheet. On a short phone only the text above them scrolls, under a
+       soft fade, so a way out is always in view. */
+    .tp-actions {
+      position: sticky;
+      bottom: 0;
+      margin-inline: -1.15rem;
+      padding: 0.75rem 1.15rem calc(0.25rem + env(safe-area-inset-bottom));
+      background: linear-gradient(to bottom, rgb(11 13 17 / 0), var(--tp-ink) 0.75rem);
+    }
+    .tp-primary {
+      min-height: 2.75rem;
+      margin-top: 0;
+      padding-block: 0.5rem;
+      font-size: 1rem;
+    }
+    .tp-foot {
+      margin-top: 0.15rem;
+    }
+    .tp-secondary {
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tp-backdrop,
+    .tp-panel {
+      transition: opacity 150ms linear;
+      translate: none;
+    }
+  }
+</style>
+
+<script>
+  import { getConsent } from '../lib/consent';
+
+  const SESSION_KEY = 'primetrack_popup_seen';
+  const UNTIL_KEY = 'primetrack_popup_until';
+  const DAY = 86_400_000;
+
+  /* Remembered for this page view if storage refuses everything. */
+  let seenThisView = false;
+
+  const read = (store: () => Storage, key: string) => {
+    try {
+      return store().getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  const write = (store: () => Storage, key: string, value: string) => {
+    try {
+      store().setItem(key, value);
+    } catch {
+      /* Storage unavailable: the in-memory flag still covers this view. */
+    }
+  };
+
+  /* Events for whatever analytics the site gains later: a DOM event always,
+     and the usual globals only if something has defined them. Nothing is
+     installed today, so nothing is sent anywhere. */
+  type Win = Window & {
+    gtag?: (...args: unknown[]) => void;
+    plausible?: (name: string) => void;
+    dataLayer?: unknown[];
+  };
+  const track = (name: string) => {
+    const w = window as Win;
+    window.dispatchEvent(new CustomEvent('primetrack:analytics', { detail: { event: name } }));
+    try {
+      w.gtag?.('event', name);
+      w.plausible?.(name);
+      w.dataLayer?.push({ event: name });
+    } catch {
+      /* An analytics error must never break the pop-up. */
+    }
+  };
+
+  const normalise = (pathname: string) => {
+    let p = pathname.replace(/^\/rw(?=\/|$)/, '') || '/';
+    if (!p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) p += '/';
+    return p;
+  };
+
+  const whenIdle = (fn: () => void) => {
+    const go = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1));
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+  };
+
+  /* After the visitor has answered the cookie notice, so the two are never
+     on screen together. A returning visitor has already answered. */
+  const whenConsentDecided = (fn: () => void) => {
+    if (getConsent()) return fn();
+    const timer = window.setInterval(() => {
+      if (!getConsent()) return;
+      window.clearInterval(timer);
+      fn();
+    }, 600);
+  };
+
+  function start() {
+    const template = document.getElementById('tunga-popup') as HTMLTemplateElement | null;
+    if (!template) return;
+    const settings = JSON.parse(template.dataset.settings || '{}') as {
+      delay: number;
+      closeDays: number;
+      clickDays: number;
+      excluded: string[];
+    };
+
+    if (settings.excluded.includes(normalise(location.pathname))) return;
+    if (read(() => sessionStorage, SESSION_KEY)) return;
+    const until = Number(read(() => localStorage, UNTIL_KEY) || 0);
+    if (until > Date.now()) return;
+
+    whenIdle(() => whenConsentDecided(() => window.setTimeout(() => show(template, settings), settings.delay)));
+  }
+
+  function show(template: HTMLTemplateElement, settings: { closeDays: number; clickDays: number }) {
+    if (seenThisView || read(() => sessionStorage, SESSION_KEY)) return;
+    seenThisView = true;
+    write(() => sessionStorage, SESSION_KEY, '1');
+
+    const fragment = template.content.cloneNode(true) as DocumentFragment;
+    const root = fragment.querySelector<HTMLElement>('[data-tp]')!;
+    const panel = root.querySelector<HTMLElement>('[data-tp-panel]')!;
+
+    /* The offer line goes away on its own after its end date. */
+    const offer = root.querySelector<HTMLElement>('[data-tp-offer]');
+    const ends = offer?.dataset.ends;
+    if (offer && ends && new Date(`${ends}T23:59:59`).getTime() < Date.now()) offer.remove();
+
+    const desktop = window.matchMedia('(width >= 48rem)').matches;
+    if (desktop) root.setAttribute('aria-modal', 'true');
+
+    const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.append(fragment);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute('data-open', '')));
+    panel.querySelector<HTMLElement>('[data-tp-close]')?.focus({ preventScroll: true });
+    track('popup_view');
+
+    /* The 7 or 30 days are kept only for a visitor who accepted cookies (see
+       WHAT IT REMEMBERS above); everyone else has the session flag. */
+    const suppress = (days: number) => {
+      if (getConsent()?.state === 'granted') write(() => localStorage, UNTIL_KEY, String(Date.now() + days * DAY));
+    };
+
+    let closed = false;
+    const close = (event: string, days: number) => {
+      if (closed) return;
+      closed = true;
+      suppress(days);
+      if (event) track(event);
+      document.removeEventListener('keydown', onKey, true);
+      root.removeAttribute('data-open');
+      const done = () => root.remove();
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.setTimeout(done, reduce ? 160 : 400);
+      if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
+      else document.body.focus?.();
+    };
+
+    const focusables = () =>
+      [...panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter((el) => el.offsetParent !== null);
+
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close('popup_close', settings.closeDays);
+        return;
+      }
+      /* Desktop is modal: Tab stays inside the dialog. */
+      if (e.key === 'Tab' && desktop) {
+        const items = focusables();
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    document.addEventListener('keydown', onKey, true);
+
+    root.querySelector('[data-tp-close]')?.addEventListener('click', () => close('popup_close', settings.closeDays));
+    root.querySelector('[data-tp-dismiss]')?.addEventListener('click', () => close('popup_close', settings.closeDays));
+    root.querySelector('[data-tp-backdrop]')?.addEventListener('click', () => close('popup_close', settings.closeDays));
+    root.querySelectorAll<HTMLAnchorElement>('[data-tp-cta]').forEach((link) => {
+      link.addEventListener('click', () => {
+        track(link.dataset.tpCta === 'fleet' ? 'popup_cta_fleet' : 'popup_cta_owner');
+        close('', settings.clickDays);
+      });
+    });
+  }
+
+  start();
+</script>

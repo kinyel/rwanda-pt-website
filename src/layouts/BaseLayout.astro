@@ -12,6 +12,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent';
+import TungaPopup from '../components/TungaPopup.astro';
 import { useTranslations, localeMeta, LOCALES, localizePath, type Locale } from '../i18n';
 import { routes } from '../data/routes';
 import { images } from '../data/images';
@@ -318,6 +319,9 @@ const jsonLd = [organizationSchema(logoUrl), ...schemas];
       labels={t.common.cookies}
       privacyHref={localizePath(routes.privacy, locale)}
     />
+
+    <!-- The Tunga Taxi pop-up. Settings and copy: src/config/popup.ts. -->
+    <TungaPopup locale={locale} path={path} />
 
     <!--
       One-shot entrance reveals, for the whole site.
