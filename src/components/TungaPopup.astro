@@ -8,18 +8,18 @@
  * text, so the promotion is not indexed on every page of the site. The script
  * clones it into the page only when it is time to show it.
  *
- * WHEN IT APPEARS. After the page has loaded and gone idle, after the visitor
- * has answered the cookie notice (so the two never stand on screen together),
- * and then after `delayMs`. At most once per session; after a close it stays
- * away for `suppressDaysAfterClose` days, after a WhatsApp tap for
- * `suppressDaysAfterClick`. Never on the pages in `excludedPaths`.
+ * WHEN IT APPEARS. `delayMs` after the page has loaded and gone idle, on
+ * every visit, to new and returning visitors alike: nothing is kept from one
+ * visit to the next. With `oncePerVisit` it shows once per visit (a session
+ * flag, gone when the browser closes); without it, on every page. It does not
+ * wait for the cookie notice: it sits above it, and the notice is still there
+ * when it closes. Never on the pages in `excludedPaths`.
  *
- * WHAT IT REMEMBERS. The site's cookie notice promises to store only the
- * visitor's cookie choice and, with consent, their language. So the 7 and 30
- * day suppression is written to the device only for a visitor who accepted
- * cookies; anyone else gets "once per session" and nothing kept beyond it.
- * Every storage call is guarded: where storage fails, it shows once per page
- * view at most.
+ * WHAT IT REMEMBERS. Only that it has been seen this visit, in session
+ * storage, which the browser clears when it closes; nothing lasting, so the
+ * cookie notice's promise (only the cookie choice and language are kept)
+ * holds. Every storage call is guarded: where storage fails, it shows once
+ * per page view at most.
  *
  * TWO SHAPES. Desktop: a centred dialog over a dimmed backdrop, modal, focus
  * kept inside it. Under 768px: a sheet at the foot of the screen, at most
@@ -60,8 +60,7 @@ const wa = (message: string) => `https://wa.me/${cfg.whatsappNumber}?text=${enco
    nothing from the config and stays a few hundred bytes. */
 const settings = JSON.stringify({
   delay: cfg.delayMs,
-  closeDays: cfg.suppressDaysAfterClose,
-  clickDays: cfg.suppressDaysAfterClick,
+  oncePerVisit: cfg.oncePerVisit,
   excluded: cfg.excludedPaths,
 });
 ---
@@ -425,11 +424,7 @@ const settings = JSON.stringify({
 </style>
 
 <script>
-  import { getConsent } from '../lib/consent';
-
   const SESSION_KEY = 'primetrack_popup_seen';
-  const UNTIL_KEY = 'primetrack_popup_until';
-  const DAY = 86_400_000;
 
   /* Remembered for this page view if storage refuses everything. */
   let seenThisView = false;
@@ -481,39 +476,26 @@ const settings = JSON.stringify({
     else window.addEventListener('load', go, { once: true });
   };
 
-  /* After the visitor has answered the cookie notice, so the two are never
-     on screen together. A returning visitor has already answered. */
-  const whenConsentDecided = (fn: () => void) => {
-    if (getConsent()) return fn();
-    const timer = window.setInterval(() => {
-      if (!getConsent()) return;
-      window.clearInterval(timer);
-      fn();
-    }, 600);
-  };
-
   function start() {
     const template = document.getElementById('tunga-popup') as HTMLTemplateElement | null;
     if (!template) return;
     const settings = JSON.parse(template.dataset.settings || '{}') as {
       delay: number;
-      closeDays: number;
-      clickDays: number;
+      oncePerVisit: boolean;
       excluded: string[];
     };
 
     if (settings.excluded.includes(normalise(location.pathname))) return;
-    if (read(() => sessionStorage, SESSION_KEY)) return;
-    const until = Number(read(() => localStorage, UNTIL_KEY) || 0);
-    if (until > Date.now()) return;
+    if (settings.oncePerVisit && read(() => sessionStorage, SESSION_KEY)) return;
 
-    whenIdle(() => whenConsentDecided(() => window.setTimeout(() => show(template, settings), settings.delay)));
+    whenIdle(() => window.setTimeout(() => show(template, settings), settings.delay));
   }
 
-  function show(template: HTMLTemplateElement, settings: { closeDays: number; clickDays: number }) {
-    if (seenThisView || read(() => sessionStorage, SESSION_KEY)) return;
+  function show(template: HTMLTemplateElement, settings: { oncePerVisit: boolean }) {
+    if (seenThisView) return;
+    if (settings.oncePerVisit && read(() => sessionStorage, SESSION_KEY)) return;
     seenThisView = true;
-    write(() => sessionStorage, SESSION_KEY, '1');
+    if (settings.oncePerVisit) write(() => sessionStorage, SESSION_KEY, '1');
 
     const fragment = template.content.cloneNode(true) as DocumentFragment;
     const root = fragment.querySelector<HTMLElement>('[data-tp]')!;
@@ -533,17 +515,10 @@ const settings = JSON.stringify({
     panel.querySelector<HTMLElement>('[data-tp-close]')?.focus({ preventScroll: true });
     track('popup_view');
 
-    /* The 7 or 30 days are kept only for a visitor who accepted cookies (see
-       WHAT IT REMEMBERS above); everyone else has the session flag. */
-    const suppress = (days: number) => {
-      if (getConsent()?.state === 'granted') write(() => localStorage, UNTIL_KEY, String(Date.now() + days * DAY));
-    };
-
     let closed = false;
-    const close = (event: string, days: number) => {
+    const close = (event: string) => {
       if (closed) return;
       closed = true;
-      suppress(days);
       if (event) track(event);
       document.removeEventListener('keydown', onKey, true);
       root.removeAttribute('data-open');
@@ -560,7 +535,7 @@ const settings = JSON.stringify({
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         e.preventDefault();
-        close('popup_close', settings.closeDays);
+        close('popup_close');
         return;
       }
       /* Desktop is modal: Tab stays inside the dialog. */
@@ -580,13 +555,13 @@ const settings = JSON.stringify({
     }
     document.addEventListener('keydown', onKey, true);
 
-    root.querySelector('[data-tp-close]')?.addEventListener('click', () => close('popup_close', settings.closeDays));
-    root.querySelector('[data-tp-dismiss]')?.addEventListener('click', () => close('popup_close', settings.closeDays));
-    root.querySelector('[data-tp-backdrop]')?.addEventListener('click', () => close('popup_close', settings.closeDays));
+    root.querySelector('[data-tp-close]')?.addEventListener('click', () => close('popup_close'));
+    root.querySelector('[data-tp-dismiss]')?.addEventListener('click', () => close('popup_close'));
+    root.querySelector('[data-tp-backdrop]')?.addEventListener('click', () => close('popup_close'));
     root.querySelectorAll<HTMLAnchorElement>('[data-tp-cta]').forEach((link) => {
       link.addEventListener('click', () => {
         track(link.dataset.tpCta === 'fleet' ? 'popup_cta_fleet' : 'popup_cta_owner');
-        close('', settings.clickDays);
+        close('');
       });
     });
   }

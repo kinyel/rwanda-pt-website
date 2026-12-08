@@ -35,10 +35,14 @@ export const popupConfig = {
   /** How long after the page has loaded (and gone idle) it appears. */
   delayMs: 1500,
 
-  /** Days it stays away after a visitor closes it (X, "Not now", Esc, backdrop). */
-  suppressDaysAfterClose: 7,
-  /** Days it stays away after a visitor taps either WhatsApp button. */
-  suppressDaysAfterClick: 30,
+  /**
+   * How often it appears. It shows on every visit, to new and returning
+   * visitors alike, whether or not they closed it last time, and without
+   * waiting for the cookie notice.
+   *   true:  once per visit; closed, it stays closed while they browse on.
+   *   false: on every page they open.
+   */
+  oncePerVisit: true,
 
   /**
    * Pages it never appears on, as site paths. Each is matched in English and
