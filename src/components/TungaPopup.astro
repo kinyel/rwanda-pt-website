@@ -127,8 +127,9 @@ const settings = JSON.stringify({
 
             <div class="tp-foot">
               <a class="tp-secondary" href={wa(copy.secondaryMessage)} target="_blank" rel="noopener" data-tp-cta="fleet">
-                {copy.secondaryCta}
-                <span aria-hidden="true">→</span>
+                <span>
+                  {copy.secondaryCta}{'\u00a0'}<span aria-hidden="true">→</span>
+                </span>
               </a>
               <button type="button" class="tp-dismiss" data-tp-dismiss>
                 {copy.dismiss}
@@ -406,8 +407,18 @@ const settings = JSON.stringify({
       padding-block: 0.5rem;
       font-size: 1rem;
     }
+    /* A long fleet link (the Kinyarwanda one) wraps inside its own box, so
+       the dismiss button stays beside it rather than taking a line. */
     .tp-foot {
+      flex-wrap: nowrap;
       margin-top: 0.15rem;
+    }
+    .tp-secondary {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .tp-dismiss {
+      flex: none;
     }
     .tp-secondary {
       font-size: 0.875rem;

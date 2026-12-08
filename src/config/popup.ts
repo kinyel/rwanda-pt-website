@@ -51,10 +51,11 @@ export const popupConfig = {
   excludedPaths: ['/contactus/', '/privacy-policy/', '/terms-of-service/'],
 
   /**
-   * Off until a native speaker has reviewed the Kinyarwanda copy below. While
-   * false, the pop-up does not appear on any /rw/ page.
+   * On the Kinyarwanda site (/rw/) too. Turned on in December 2026 at
+   * PrimeTrack's request, before the native-speaker review of the copy below
+   * (marked TODO(rw-review)). false: English pages only.
    */
-  showOnKinyarwanda: false,
+  showOnKinyarwanda: true,
 
   /** International format, digits only (no +, spaces or leading 0). */
   whatsappNumber: '250793017263',
@@ -68,7 +69,7 @@ export const popupConfig = {
    */
   partnerClaim: {
     en: 'Official tracking provider for Tunga Taxi',
-    // TODO(rw-review): native-speaker review before showOnKinyarwanda is turned on.
+    // TODO(rw-review): live on /rw/; still awaiting a native speaker's review.
     rw: 'Ikigo cyemewe gikurikirana ibinyabiziga bya Tunga Taxi',
   } as { en: string; rw: string } | false,
 
@@ -104,7 +105,7 @@ export const popupConfig = {
     },
 
     /* TODO(rw-review): every string below is a DRAFT. It needs a native
-       speaker's review before `showOnKinyarwanda` is set to true. */
+       speaker's review (now live on /rw/ ahead of it). */
     rw: {
       headline: 'Ikoranabuhanga rikurikirana Tunga Taxi. Ubu no ku kinyabiziga cyawe.',
       subtext:
