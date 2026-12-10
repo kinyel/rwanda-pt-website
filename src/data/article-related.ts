@@ -31,6 +31,8 @@ export function relatedForArticle(slug: string): Related[] {
   if (/container|cargo|goods|logistic|haulage|supply/.test(slug)) add(P.star);
   if (/solar|truck/.test(slug)) add(P.solar);
   if (/driver|speed|behaviou?r|safety|certification/.test(slug)) add(P.driver);
+  /* The festive season guide: parked vehicles, drivers, and cameras on the road. */
+  if (/festive/.test(slug)) add(P.video);
   if (/analytic|report|monitor|real-time|manifest|dispatch/.test(slug)) add(P.analytics);
   /* Fleet tracking is relevant to essentially every article, so it backfills. */
   add(P.fleet);

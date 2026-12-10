@@ -280,3 +280,81 @@ on the Rwanda site.
   is the finished design. Nothing looks broken or missing; it simply does not
   move. No polyfill was added, deliberately: a scroll-linked JavaScript fallback
   would cost more than the effect is worth.
+
+---
+
+## 9. Christmas and New Year season (added December 2026)
+
+A festive theme that switches itself on every year from **5 December, 00:00, to the
+end of 1 January**, Kigali time, and off again from 2 January. No year is written
+anywhere, so nothing needs changing next December. Built to match the Nigeria site's
+version, with Rwanda's dates, number (+250 793 017 263) and copy.
+
+**What visitors see while it is on**
+
+| Where | What |
+| --- | --- |
+| Every page, above the header | A dismissible greetings bar with a Call PrimeCARE button. The message follows the date: 5 to 24 December, 25 December, 26 to 31 December, 1 January. Phones show a shorter cut of the same message, so the homepage's main button stays on the first screen at 360x740. A dismissal is remembered until next season. |
+| Header and footer | The Santa-hat logo, laid exactly over the default: white wordmark on dark surfaces (dark header, footer; the white plate goes clear), black wordmark on light ones, crossfading as the header changes. Alt text unchanged. |
+| Homepage hero | A "Season’s greetings · On duty 24/7 all holiday" label above the H1 (outside it) and a string of lights under the header. H1, title, description and structured data unchanged. |
+| Homepage, after the stats | "While you celebrate, we keep watch": four tips using existing features, Call PrimeCARE, and a link to the festive guide. Hidden, with its link, outside the season. |
+
+**Live all year:** the article *How to Keep Your Vehicle and Fleet Safe This Festive
+Season in Rwanda* at `/festive-season-vehicle-and-fleet-safety-in-rwanda/` and
+`/rw/festive-season-vehicle-and-fleet-safety-in-rwanda/`, with its own title tag,
+description, Article and BreadcrumbList schema, and the sitemap. It has no date, so
+it shows no year; the blog lists undated articles last. There are now 49 articles.
+
+**How it works.** A small inline script in `<head>` reads the date in Kigali and, in
+season, sets `data-season="christmas"` on `<html>` before the first paint. Every
+festive element is in the HTML all year; only CSS keyed to that attribute shows it.
+Off season (or with JavaScript off) nothing festive shows and the Christmas logos
+are never downloaded.
+
+**Testing any date** (add to any URL):
+
+- `?season=on` or `?season=off` forces it.
+- `?season-date=2026-12-25` pretends it is that day in Kigali.
+- `?season=on&logo-check` shows the default logo at half strength under the Christmas
+  one, for lining up a replacement file. Check it over a light header section.
+
+**Changing it.** Everything is in `src/config/season.ts`: dates, an `override`
+(`auto`, `on`, `off`), the logo files and their fit, and all the copy in both
+languages. Code is in `src/components/season/`. To replace the logo artwork:
+
+```
+node scripts/make-christmas-logos.mjs path/to/artwork-on-black.png
+```
+
+then refit with `?logo-check` if the artwork's proportions changed.
+
+**Files.** New: `src/config/season.ts`, `src/components/season/` (SeasonHead,
+SeasonBar, SeasonKicker, SeasonLights, FestiveSection, season.css, logos.ts),
+`src/assets/christmas/`, `scripts/make-christmas-logos.mjs`, and the two article
+files. Hooks: `BaseLayout.astro` (head switch, bar), `Logo.astro` (overlays),
+`Footer.astro` (`season-plate` on the logo link), `HeroStory.astro` (label, lights),
+`HomePage.astro` (section). Also: an optional `seoTitle` for articles
+(`content.config.ts`, `ArticlePage.astro`; unchanged for every article without
+one), a related-links rule for the guide (`article-related.ts`), `check:content`
+now scans `src/config`, and `i18n:status` lists every season string and the
+article side by side in `docs/translation-checklist.md`.
+
+**Known limits.**
+
+- The Kinyarwanda is a draft awaiting a native speaker, as with the rest of the site.
+- In Kinyarwanda on short desktop screens (1024x768, 1280x800) the hero's main button
+  sits just below the first screen while the bar is open; the Kinyarwanda hero copy
+  is longer. English and all phones are fine.
+
+**Fixed alongside (December 2026), in `src/components/MainNav.tsx`; this happened with
+or without the season:**
+
+- The phone menu locked scrolling with `overflow: hidden` on `<body>`. Because `<html>`
+  has `overflow-x: clip`, that made the body its own scroll container, so once the
+  page was scrolled the header lost its pin when the menu opened (the menu had no
+  header above it), the page could still be scrolled behind the menu, and closing the
+  menu threw the reader back to the top. The lock is now on `<html>`.
+- Closing the phone menu or a desktop dropdown returns focus to its button in the
+  header, and Chrome scrolled the page up by half a screen or more to "show" a button
+  that was already on screen. Focus still returns, without scrolling
+  (`preventScroll`).

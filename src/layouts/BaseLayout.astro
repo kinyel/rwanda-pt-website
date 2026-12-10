@@ -13,6 +13,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent';
 import TungaPopup from '../components/TungaPopup.astro';
+import SeasonHead from '../components/season/SeasonHead.astro';
+import SeasonBar from '../components/season/SeasonBar.astro';
+import { prepareSeasonLogo } from '../components/season/logos';
 import { useTranslations, localeMeta, LOCALES, localizePath, type Locale } from '../i18n';
 import { routes } from '../data/routes';
 import { images } from '../data/images';
@@ -95,6 +98,13 @@ const jsonLd = [organizationSchema(logoUrl), ...schemas];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* The Christmas season switch, before first paint (src/config/season.ts).
+        Preloads the Christmas logo the header starts with: white wordmark on
+        a dark header, black on a light one. Same size as the header's logo. */}
+    <SeasonHead
+      logoRatio={images.logo.width / images.logo.height}
+      preload={await prepareSeasonLogo(navTheme === 'dark' ? 'onDark' : 'onLight', 40, images.logo.width / images.logo.height)}
+    />
     <meta name="generator" content={Astro.generator} />
 
     <title>{title}</title>
@@ -279,6 +289,9 @@ const jsonLd = [organizationSchema(logoUrl), ...schemas];
     >
       {t.common.nav.skipToContent}
     </a>
+
+    <!-- Hidden unless the Christmas season is on; see components/season/. -->
+    <SeasonBar locale={locale} />
 
     <Header locale={locale} path={path} switcherFallback={switcherFallback} navTheme={navTheme} />
 

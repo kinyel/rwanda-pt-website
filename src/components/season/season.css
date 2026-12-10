@@ -1,0 +1,103 @@
+/*
+ * Season styles shared across components: the on/off gate, the logo swap and
+ * the phone menu's position while the greetings bar is open. Component-
+ * specific looks live in each component in this folder.
+ *
+ * Unlayered on purpose: these must beat the components and utilities layers
+ * (a festive element with a `flex` or `grid` utility must still be hidden
+ * when the season is off, and the drawer's `top-[...]` utility must yield).
+ */
+
+/* ---------- The gate. Without the attribute (season off, no JavaScript, a
+   script error) every festive element is absent from layout and from the
+   accessibility tree, and a lazy image inside one is never fetched. */
+html:not([data-season='christmas']) .season-only {
+  display: none !important;
+}
+
+/* The bar, once dismissed this season. Set before paint by SeasonHead, so a
+   dismissed bar never appears and nothing below it moves. */
+html[data-season-bar='closed'] .season-bar {
+  display: none !important;
+}
+
+/* ---------- The Christmas logo.
+   The default logo stays in the page and keeps its box (so nothing moves);
+   during the season it is hidden and the Christmas artwork is laid over the
+   same box. The artwork is positioned by the custom properties SeasonHead
+   writes from src/config/season.ts, so the wordmark sits exactly on the
+   default's and only the hat reaches outside. */
+html[data-season='christmas'] .season-swap {
+  visibility: hidden;
+}
+.season-logo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  aspect-ratio: var(--season-logo-ratio);
+  pointer-events: none;
+}
+.season-logo > img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+.season-logo[data-surface='dark'] > img {
+  width: var(--season-logo-dark-w);
+  left: var(--season-logo-dark-x);
+  top: var(--season-logo-dark-y);
+}
+.season-logo[data-surface='light'] > img {
+  width: var(--season-logo-light-w);
+  left: var(--season-logo-light-x);
+  top: var(--season-logo-light-y);
+}
+
+/* THE PLATE GOES CLEAR. The default logo is a black wordmark, so on the dark
+   header and in the footer it stands on a white plate. The Christmas logo has
+   a white-wordmark version for those surfaces, which needs no plate, and a
+   hat that would overhang one. So in season the plate's ground is clear
+   (its padding, and so the bar's geometry, is unchanged). Only where the
+   white-wordmark file exists. */
+html[data-season='christmas'] .site-header-logo:has(.season-logo[data-surface='dark']),
+html[data-season='christmas'] .season-plate:has(.season-logo[data-surface='dark']) {
+  background-color: transparent !important;
+}
+
+/* In the header the two versions crossfade with the header's own theme, on
+   the same timing as everything else in the bar. The one faded out is also
+   `visibility: hidden` (which waits for the fade to finish), so screen
+   readers meet one logo, not two. */
+.site-header .season-logo {
+  transition:
+    opacity var(--duration-theme, 250ms) var(--ease-prime),
+    visibility var(--duration-theme, 250ms) var(--ease-prime);
+}
+.site-header[data-theme='light'] .season-logo[data-surface='dark'],
+.site-header[data-theme='dark'] .season-logo[data-surface='light'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ?logo-check: the default at half strength under the Christmas logo, for
+   refitting a new file. Check it over a light header section, where the
+   black default shows. */
+html[data-logo-check] .season-swap {
+  visibility: visible;
+  opacity: 0.5 !important;
+}
+html[data-logo-check] .season-logo > img {
+  opacity: 0.6;
+}
+
+/* ---------- The phone menu while the greetings bar is open.
+   The header is sticky, so with the bar above it the header starts lower than
+   the top of the screen until the bar has scrolled away. The drawer is fixed
+   to the screen at the header's usual height, so it would open behind the
+   header. SeasonBar's script measures how much lower the header is at the
+   moment the menu opens (--season-offset) and the drawer starts there. */
+html[data-season='christmas']:not([data-season-bar='closed']) .nav-drawer {
+  top: calc(var(--header-h) + var(--season-offset, 0px));
+  height: calc(100dvh - var(--header-h) - var(--season-offset, 0px));
+}

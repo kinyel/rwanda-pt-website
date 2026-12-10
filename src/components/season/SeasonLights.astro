@@ -1,0 +1,97 @@
+---
+/**
+ * A string of lights along the homepage hero's top edge, just under the
+ * header. Decorative (aria-hidden), drawn at build time as one SVG, hidden
+ * unless the season is on. The bulbs twinkle gently and hold still under
+ * reduced motion.
+ *
+ * The strip is wider than any screen and centred, so narrow screens show the
+ * middle of it rather than a squeezed copy. Its box is clipped to the width
+ * of its parent, so it can never make the page wider than the screen.
+ */
+const SPAN = 112; // px between bulbs
+const COUNT = 24;
+const WIDTH = SPAN * COUNT;
+const SAG = 12;
+/* Brand orange, the hat's red, warm white, brand light orange. */
+const colours = ['#f35d01', '#d0161c', '#fff4ec', '#ff8c00'];
+
+const wire = Array.from({ length: COUNT }, (_, i) => {
+  const x0 = i * SPAN;
+  return `${i === 0 ? `M${x0} 3` : ''}Q${x0 + SPAN / 2} ${3 + SAG * 2} ${x0 + SPAN} 3`;
+}).join(' ');
+
+const bulbs = Array.from({ length: COUNT }, (_, i) => ({
+  x: i * SPAN + SPAN / 2,
+  y: 3 + SAG, // the low point of each scallop
+  colour: colours[i % colours.length],
+}));
+---
+
+<div class="season-lights season-only" aria-hidden="true">
+  <svg width={WIDTH} height="40" viewBox={`0 0 ${WIDTH} 40`} focusable="false">
+    <path d={wire} fill="none" stroke="rgb(255 255 255 / 0.22)" stroke-width="1.25"></path>
+    {
+      bulbs.map((b, i) => (
+        <g class={`sl-bulb sl-${i % 5}`} transform={`translate(${b.x} ${b.y})`}>
+          <circle class="sl-halo" cy="10" r="10" fill={b.colour} />
+          <rect x="-2.2" y="-0.5" width="4.4" height="4" rx="1" fill="#5a6472" />
+          <ellipse cy="9.5" rx="3.6" ry="5.4" fill={b.colour} />
+          <ellipse cx="-1.1" cy="7.6" rx="0.9" ry="1.8" fill="#fff" opacity="0.6" />
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  /* Directly under the header: the hero runs up underneath the header by
+     --header-h, so that is where the header's bottom edge falls. */
+  .season-lights {
+    position: absolute;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    z-index: 3;
+    height: 40px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  /* `transform`, not `translate`: the build's CSS minifier can drop a
+     `translate` that shares a rule with other transforms. */
+  .season-lights svg {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    max-width: none;
+    transform: translateX(-50%);
+  }
+  /* Smaller on a phone, where the hero's copy starts closer under the header. */
+  @media (width < 48rem) {
+    .season-lights svg {
+      transform: translateX(-50%) scale(0.72);
+      transform-origin: 50% 0;
+    }
+  }
+  .sl-halo {
+    opacity: 0.22;
+  }
+  /* A slow, uneven shimmer: five phases so neighbours never pulse together. */
+  .sl-bulb {
+    animation: sl-twinkle 4.2s ease-in-out infinite;
+  }
+  .sl-1 { animation-delay: -0.9s; animation-duration: 4.8s; }
+  .sl-2 { animation-delay: -2.1s; animation-duration: 3.9s; }
+  .sl-3 { animation-delay: -3s; animation-duration: 5.2s; }
+  .sl-4 { animation-delay: -1.6s; animation-duration: 4.5s; }
+  @keyframes sl-twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sl-bulb {
+      animation: none !important;
+      opacity: 1;
+    }
+  }
+</style>

@@ -55,6 +55,7 @@ import StatBand from '../components/StatBand.astro';
 import ClientLogos from '../components/ClientLogos.astro';
 import Marquee from '../components/Marquee.astro';
 import CTA from '../components/CTA.astro';
+import FestiveSection from '../components/season/FestiveSection.astro';
 import { routes } from '../data/navigation';
 import { localBusinessSchema } from '../data/schema';
 import { useTranslations, localizePath, type Locale } from '../i18n';
@@ -317,6 +318,10 @@ const whyKeys = ['regulator', 'support', 'hardware'] as const;
       <StatBand locale={locale} tone="dark" />
     </div>
   </Section>
+
+  <!-- Christmas season only (src/config/season.ts); hidden otherwise, with
+       its link to the festive safety guide. -->
+  <FestiveSection locale={locale} />
 
   <!-- 12 · Clients -->
   <Section tone="tint" space="sm">

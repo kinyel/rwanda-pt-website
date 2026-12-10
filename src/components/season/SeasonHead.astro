@@ -1,0 +1,96 @@
+---
+/**
+ * The season switch. Goes in <head>, before anything paints.
+ *
+ * The inline script reads today's date in Kigali (or a test date from the
+ * URL), decides whether the season is on and, if it is, sets
+ * data-season="christmas" on <html>, plus data-season-year (the year the
+ * season started, so 1 January belongs to the previous December),
+ * data-season-bar="closed" if the visitor has dismissed this season's bar,
+ * and data-season-phase, which picks the bar's greeting for the day.
+ * All of that happens before the body is parsed, so festive elements are
+ * either there from the first frame or never: no flash, no layout shift.
+ *
+ * Off, or if anything here throws, nothing is set and season.css keeps every
+ * festive element hidden. Settings and test parameters: src/config/season.ts.
+ */
+import { season } from '../../config/season';
+import type { SeasonLogoImage } from './logos';
+import './season.css';
+
+interface Props {
+  /** The header's starting Christmas logo, preloaded only when the season
+      is on (the header starts on the theme the page's first section sets). */
+  preload?: SeasonLogoImage;
+  /** The default logo's width / height, for the Christmas overlay's box. */
+  logoRatio: number;
+}
+
+const { preload, logoRatio } = Astro.props;
+
+const cfg = {
+  id: season.id,
+  s: season.start.month * 100 + season.start.day,
+  e: season.end.month * 100 + season.end.day,
+  tz: season.timeZone,
+  o: season.override,
+  key: season.dismissKeyPrefix,
+  pre: preload ? preload.srcSet : '',
+  preSrc: preload ? preload.src : '',
+};
+
+/* The logo fit, as custom properties: the only place the numbers live in CSS. */
+const { onDark, onLight } = season.logos;
+const logoVars =
+  `:root{--season-logo-ratio:${logoRatio.toFixed(5)};` +
+  `--season-logo-dark-w:${onDark.width}%;--season-logo-dark-x:${onDark.left}%;--season-logo-dark-y:${onDark.top}%;` +
+  `--season-logo-light-w:${onLight.width}%;--season-logo-light-x:${onLight.left}%;--season-logo-light-y:${onLight.top}%}`;
+---
+
+<script is:inline define:vars={{ cfg }}>
+  try {
+    var d = document.documentElement;
+    var q = new URLSearchParams(location.search);
+    var force = q.get('season');
+    var t = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(q.get('season-date') || '');
+    var y, m, day;
+    if (t) {
+      y = +t[1]; m = +t[2]; day = +t[3];
+    } else {
+      var p = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: cfg.tz, year: 'numeric', month: 'numeric', day: 'numeric' })
+        .formatToParts(new Date())
+        .forEach(function (x) { p[x.type] = x.value; });
+      y = +p.year; m = +p.month; day = +p.day;
+    }
+    var k = m * 100 + day;
+    var on = cfg.s < cfg.e ? k >= cfg.s && k < cfg.e : k >= cfg.s || k < cfg.e;
+    var mode = force === 'on' || force === 'off' ? force : cfg.o;
+    if (mode !== 'auto') on = mode === 'on';
+    if (on) {
+      var sy = cfg.s > cfg.e && k < cfg.e ? y - 1 : y;
+      d.setAttribute('data-season', cfg.id);
+      d.setAttribute('data-season-year', String(sy));
+      /* Which greeting the bar opens with (config greetings). A forced-on
+         day outside December and January uses the first. */
+      d.setAttribute(
+        'data-season-phase',
+        m === 12 ? (day < 25 ? 'before' : day === 25 ? 'christmas' : 'between') : m === 1 ? 'newYear' : 'before',
+      );
+      if (q.has('logo-check')) d.setAttribute('data-logo-check', '');
+      try {
+        if (localStorage.getItem(cfg.key + sy)) d.setAttribute('data-season-bar', 'closed');
+      } catch (e) {}
+      if (cfg.pre) {
+        var l = document.createElement('link');
+        l.rel = 'preload';
+        l.as = 'image';
+        l.href = cfg.preSrc;
+        l.setAttribute('imagesrcset', cfg.pre);
+        l.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(l);
+      }
+    }
+  } catch (e) {}
+</script>
+<style is:inline set:html={logoVars}></style>

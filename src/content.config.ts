@@ -13,6 +13,10 @@ import { glob } from 'astro/loaders';
  */
 const articleSchema = z.object({
   title: z.string(),
+  /* Optional title tag, for an article whose headline is too long to carry
+     the brand within 65 characters. Without it the page title is worked out
+     from `title` as before (ArticlePage.astro). */
+  seoTitle: z.string().max(65).optional(),
   description: z.string(),
   date: z.coerce.date().optional(),
   author: z.string().default('primeTEAM'),

@@ -52,10 +52,12 @@ const socialPaths: Record<string, string> = {
       <div>
         <a
           href={localizePath(routes.home, locale)}
-          class="inline-flex items-center rounded-[--radius-card] bg-white/95 p-2"
+          class="season-plate inline-flex items-center rounded-[--radius-card] bg-white/95 p-2"
           aria-label={`${t.common.brand.legalName}. ${t.common.nav.home}`}
         >
-          <Logo locale={locale} height={40} />
+          <!-- In season the plate goes clear and the white-wordmark Christmas
+               logo stands on the dark (components/season/season.css). -->
+          <Logo locale={locale} height={40} seasonSurfaces={['onDark']} />
         </a>
         <p class="mt-5 measure text-[0.9375rem] leading-relaxed text-ink-400">{t.common.brand.tagline}</p>
 

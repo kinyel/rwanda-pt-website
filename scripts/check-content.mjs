@@ -6,7 +6,8 @@
  * Rwanda site, the wrong warranty term, an em dash, a machine-sounding phrase.
  * The build fails rather than shipping any of them.
  *
- * Scope: user-facing copy only (src/i18n/**, src/content/**). Source-code
+ * Scope: user-facing copy only (src/i18n/**, src/content/**, and the copy in
+ * src/config/**, such as the Christmas season's greetings). Source-code
  * comments are not site content and are not scanned.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -27,7 +28,7 @@ function walk(dir) {
   return out;
 }
 
-const files = [...walk(join(root, 'src/i18n')), ...walk(join(root, 'src/content'))];
+const files = [...walk(join(root, 'src/i18n')), ...walk(join(root, 'src/content')), ...walk(join(root, 'src/config'))];
 
 /**
  * Strip source comments before scanning.

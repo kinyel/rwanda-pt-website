@@ -48,6 +48,8 @@ import sensorSrc from '../assets/images/hero/fuel-sensor.png';
 import floatSrc from '../assets/images/hero/fuel-sensor-float.png';
 import { routes } from '../data/navigation';
 import { useTranslations, localizePath, type Locale } from '../i18n';
+import SeasonKicker from './season/SeasonKicker.astro';
+import SeasonLights from './season/SeasonLights.astro';
 
 interface Props {
   locale: Locale;
@@ -231,6 +233,8 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
         s.setAttribute('data-journey-live', '');
     })(document.currentScript.parentElement);
   </script>
+  <!-- Christmas season only: a string of lights under the header. -->
+  <SeasonLights />
   <div class="hs-pin">
     <div class="hs-ground" aria-hidden="true"></div>
 
@@ -250,6 +254,8 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       <!-- ======================= 1 · Overview ======================= -->
       <div class="hs-layer hs-scene" data-scene="0">
         <div class="hs-copy">
+          {/* Christmas season only, above the H1 and outside it. */}
+          <SeasonKicker locale={locale} />
           <p class="hs-eyebrow arrive" style="--d:0">{t.home.hero.eyebrow}</p>
           <h1 class="hs-h1 text-display-xl text-white arrive" style="--d:1">
             {t.home.hero.title} <span class="hs-h1-rest">{t.home.hero.titleRest}</span>

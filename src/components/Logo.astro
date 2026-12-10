@@ -6,30 +6,70 @@
  * circular device, so it is used at its natural aspect ratio and sized by
  * height. `eager` is set in the header because the logo is above the fold on
  * every page.
+ *
+ * CHRISTMAS. The Christmas versions (see src/config/season.ts) are laid over
+ * the same box, one per surface: the white wordmark for dark surfaces, the
+ * black one for light. They are hidden and lazy outside the season, so they
+ * are never fetched then; in season the default keeps its box (nothing
+ * moves) and is hidden under them. The header shows both and crossfades with
+ * its theme; the footer, which is always dark, asks for the white one only.
+ * Same alt text as the default.
  */
 import { Image } from 'astro:assets';
 import { images } from '../data/images';
 import { useTranslations, type Locale } from '../i18n';
+import { prepareSeasonLogo, type SeasonSurface } from './season/logos';
 
 interface Props {
   locale: Locale;
   height?: number;
   eager?: boolean;
   class?: string;
+  /** Which Christmas versions to lay over the logo. Default: both. */
+  seasonSurfaces?: SeasonSurface[];
 }
 
-const { locale, height = 44, eager = false, class: className = '' } = Astro.props;
+const { locale, height = 44, eager = false, class: className = '', seasonSurfaces = ['onDark', 'onLight'] } = Astro.props;
 const t = useTranslations(locale);
+const alt = t.common.brand.legalName;
+
+const ratio = images.logo.width / images.logo.height;
+const xmas = (
+  await Promise.all(seasonSurfaces.map(async (surface) => ({ surface, img: await prepareSeasonLogo(surface, height, ratio) })))
+).flatMap(({ surface, img }) => (img ? [{ tone: surface === 'onDark' ? 'dark' : 'light', img }] : []));
 ---
 
-<Image
-  src={images.logo}
-  alt={t.common.brand.legalName}
-  height={height}
-  width={height}
-  densities={[1, 2]}
-  loading={eager ? 'eager' : 'lazy'}
-  fetchpriority={eager ? 'high' : 'auto'}
-  class={`h-[var(--logo-h)] w-auto ${className}`}
-  style={`--logo-h:${height}px`}
-/>
+{
+  xmas.length > 0 ? (
+    <span class={`relative inline-flex shrink-0 ${className}`}>
+      <Image
+        src={images.logo}
+        alt={alt}
+        height={height}
+        width={height}
+        densities={[1, 2]}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        class="season-swap h-[var(--logo-h)] w-auto"
+        style={`--logo-h:${height}px`}
+      />
+      {xmas.map(({ tone, img }) => (
+        <span class="season-logo season-only" data-surface={tone}>
+          <img src={img.src} srcset={img.srcSet} width={img.width} height={img.height} alt={alt} loading="lazy" decoding="async" />
+        </span>
+      ))}
+    </span>
+  ) : (
+    <Image
+      src={images.logo}
+      alt={alt}
+      height={height}
+      width={height}
+      densities={[1, 2]}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      class={`h-[var(--logo-h)] w-auto ${className}`}
+      style={`--logo-h:${height}px`}
+    />
+  )
+}
