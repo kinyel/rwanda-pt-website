@@ -61,6 +61,15 @@ export const common = {
     switchTo: 'Switch to {language}',
   },
 
+  /** The thin strip above the menu: the way in to the tracking software. */
+  liveTracking: {
+    label: 'Live Tracking',
+    tipTitle: 'Tracking software',
+    tipBody: 'Customers sign in here to follow their vehicles live.',
+    /** Screen readers: the link leaves the site in a new tab. */
+    opensNewTab: 'opens in a new tab',
+  },
+
   cta: {
     contactUs: 'Talk to our expert',
     talkToUs: 'Talk to our team',

@@ -57,6 +57,14 @@ export const common: Translation<Dictionary['common']> = {
     switchTo: 'Hindura ujye mu {language}',
   },
 
+  /* TODO(rw-review): draft, added December 2026. */
+  liveTracking: {
+    label: 'Gukurikirana ako kanya',
+    tipTitle: 'Porogaramu yo gukurikirana',
+    tipBody: 'Abakiriya binjiramo hano bagakurikirana ibinyabiziga byabo ako kanya.',
+    opensNewTab: 'bifungukira mu idirishya rishya',
+  },
+
   cta: {
     contactUs: 'Vugana n’impuguke',
     talkToUs: 'Vugana n’itsinda ryacu',

@@ -5,17 +5,17 @@
  * to change for any of these values. The component is
  * src/components/TungaPopup.astro; it is mounted once, in BaseLayout.
  *
- * Copy rules for anything written here: no em dashes, British spelling, no
- * features, numbers or testimonials the site does not already state, and
+ * Copy rules for anything written here: no em dashes, British spelling, and
  * never "all" or "fully electric" about Tunga Taxi's vehicles (about 98% are
- * electric). Do not name any single supplier.
+ * electric). Do not name any single supplier. The English copy below is
+ * PrimeTrack's own, supplied in December 2026.
  */
 
 type Copy = {
   /** Under the claim badge: the h2. */
   headline: string;
   subtext: string;
-  /** Three, at most six words each, taken from features the site describes. */
+  /** Three, at most six words each. */
   benefits: readonly [string, string, string];
   primaryCta: string;
   /** Prefilled WhatsApp message for the primary button. */
@@ -40,9 +40,10 @@ export const popupConfig = {
    * visitors alike, whether or not they closed it last time, and without
    * waiting for the cookie notice.
    *   true:  once per visit; closed, it stays closed while they browse on.
-   *   false: on every page they open.
+   *   false: on every page they open, reloads included.
+   * false since December 2026: PrimeTrack wants it on every reload.
    */
-  oncePerVisit: true,
+  oncePerVisit: false,
 
   /**
    * Pages it never appears on, as site paths. Each is matched in English and
@@ -68,10 +69,13 @@ export const popupConfig = {
    * claim and would make no sense without it.
    */
   partnerClaim: {
-    en: 'Official tracking provider for Tunga Taxi',
+    en: 'Official GPS provider for TUNGA TAXI project',
     // TODO(rw-review): live on /rw/; still awaiting a native speaker's review.
-    rw: 'Ikigo cyemewe gikurikirana ibinyabiziga bya Tunga Taxi',
+    rw: 'Ikigo cyemewe gitanga GPS mu mushinga wa TUNGA TAXI',
   } as { en: string; rw: string } | false,
+
+  /** Rwanda's flag after the claim (drawn, so it shows on Windows too). */
+  claimFlag: true,
 
   /**
    * An optional offer line, shown under the benefits. Leave the text empty to
@@ -87,36 +91,36 @@ export const popupConfig = {
 
   copy: {
     en: {
-      headline: 'The tracking behind Tunga Taxi. Now for your vehicle.',
+      /* Two sentences; on a wide screen each takes its own line, and the
+         second is set in the banner's red. */
+      headline:
+        'We’re the GPS tracking provider powering TUNGA Taxis nationwide. That power is available to you for the asking.',
       subtext:
-        'LOLC Unguka Finance trusts PrimeTrack to protect the electric taxis it finances through Tunga Taxi. Get the same live tracking for your vehicle or fleet.',
-      /* Site sources: "location accuracy within five metres, updated every
-         ten seconds" (Fleet Trackers) and the iOS and Android apps
-         ("Track on the go"). */
-      benefits: ['Live location every 10 seconds', 'Accurate to within five metres', 'Track it from your phone'],
-      primaryCta: 'Get my tracker on WhatsApp',
+        'LOLC Unguka Finance trusts PrimeTrack Telematics with the electric taxis it finances through the novel TUNGA TAXI project. Get the same prime advantages for your fleet of vehicles today for improved productivity, operating cost savings & peace of mind security.',
+      benefits: ['Real-time location tracking', 'Remote vehicle immobilisation', 'Movement notifications & analytics'],
+      primaryCta: 'Click to chat on WhatsApp or Call us >>',
       primaryMessage:
-        'Hello PrimeTrack, I saw the Tunga Taxi message on your website. I want a tracker for my vehicle.',
-      secondaryCta: 'I run a fleet or finance vehicles',
-      secondaryMessage:
-        'Hello PrimeTrack, I saw the Tunga Taxi message on your website. I manage a fleet or finance vehicles and want to discuss tracking.',
+        'Hello PrimeTrack, I saw the Tunga Taxi message on your website. I would like to talk about GPS tracking.',
+      secondaryCta: 'I want PRIME GPS Trackers',
+      secondaryMessage: 'Hello PrimeTrack, I saw the Tunga Taxi message on your website. I want PRIME GPS Trackers.',
       dismiss: 'Not now',
       close: 'Close',
     },
 
-    /* TODO(rw-review): every string below is a DRAFT. It needs a native
-       speaker's review (now live on /rw/ ahead of it). */
+    /* TODO(rw-review): every string below is a DRAFT translation of the
+       English above. It needs a native speaker's review (live on /rw/ ahead
+       of it). */
     rw: {
-      headline: 'Ikoranabuhanga rikurikirana Tunga Taxi. Ubu no ku kinyabiziga cyawe.',
+      headline:
+        'Ni twe dutanga GPS ikurikirana tagisi za TUNGA mu gihugu hose. Ubwo bushobozi nawe wabubona, ubisabye gusa.',
       subtext:
-        'LOLC Unguka Finance yizera PrimeTrack mu kurinda tagisi z’amashanyarazi itera inkunga binyuze muri Tunga Taxi. Bona uburyo bumwe bwo gukurikirana ako kanya ku kinyabiziga cyawe cyangwa ku binyabiziga byawe.',
-      benefits: ['Aho kiri buri masegonda 10', 'Ku ntera ya metero eshanu', 'Kurikirana uri kuri telefoni'],
-      primaryCta: 'Saba igikoresho kuri WhatsApp',
+        'LOLC Unguka Finance yizera PrimeTrack Telematics ku tagisi z’amashanyarazi itera inkunga binyuze mu mushinga mushya wa TUNGA TAXI. Bona ibyiza nk’ibyo ku binyabiziga byawe uyu munsi: umusaruro wiyongera, kuzigama ku biciro by’imikorere n’umutekano ugutera amahoro yo mu mutima.',
+      benefits: ['Gukurikirana aho biri ako kanya', 'Guhagarika ikinyabiziga uri kure', 'Imenyesha ry’ingendo n’isesengura'],
+      primaryCta: 'Kanda uganire natwe kuri WhatsApp cyangwa uduhamagare >>',
       primaryMessage:
-        'Muraho PrimeTrack, nabonye ubutumwa bwa Tunga Taxi ku rubuga rwanyu. Ndashaka igikoresho cyo gukurikirana ikinyabiziga cyanjye.',
-      secondaryCta: 'Ncunga ibinyabiziga byinshi cyangwa ntera inkunga',
-      secondaryMessage:
-        'Muraho PrimeTrack, nabonye ubutumwa bwa Tunga Taxi ku rubuga rwanyu. Ncunga ibinyabiziga byinshi cyangwa ntera inkunga ibinyabiziga, kandi ndashaka kuganira ku gukurikirana.',
+        'Muraho PrimeTrack, nabonye ubutumwa bwa Tunga Taxi ku rubuga rwanyu. Ndashaka kuganira ku gukurikirana ibinyabiziga hakoreshejwe GPS.',
+      secondaryCta: 'Ndashaka ibikoresho bya PRIME GPS',
+      secondaryMessage: 'Muraho PrimeTrack, nabonye ubutumwa bwa Tunga Taxi ku rubuga rwanyu. Ndashaka ibikoresho bya PRIME GPS.',
       dismiss: 'Ubu oya',
       close: 'Funga',
     },

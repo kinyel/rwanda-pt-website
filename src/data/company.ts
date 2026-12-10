@@ -35,6 +35,11 @@ export const company = {
   /** Device manuals and platform documentation, on their own subdomain. */
   manualsUrl: 'https://manuals.primetrack.rw',
 
+  /** The tracking software customers sign in to, behind the "Live Tracking"
+   *  button above the menu. The group's one platform, served from the
+   *  Nigeria domain; PrimeTrack confirmed it for Rwanda in December 2026. */
+  trackingUrl: 'https://track.primetrack.ng',
+
   address: {
     line1: '4th Floor, Tower A',
     line2: 'Yyussa City Centre',
