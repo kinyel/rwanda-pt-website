@@ -1867,6 +1867,50 @@
     z-index: 50;
   }
 
+  /* --- The header button's two wordings ----------------------------------
+     "Talk to our expert" and "Contact us" take turns, 3 seconds each: one
+     animation over 6 seconds, the second label running it half a cycle
+     behind the first. Each rolls up and out as the next rolls in from below.
+     Opacity and translate only, so it runs off the main thread. It holds
+     still under the pointer or keyboard focus, and under reduced motion it
+     is the first wording only. */
+  .cta-swap-stack {
+    display: inline-grid;
+    justify-items: center;
+    /* A window one line tall: the wording rolls out of it and in, rather
+       than the two crossing over each other. The margin spares the
+       descenders. */
+    overflow: clip;
+    overflow-clip-margin: 0.25em;
+  }
+  .cta-swap-label {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cta-swap-label {
+      animation: cta-swap 6s linear infinite;
+    }
+    .cta-swap-label + .cta-swap-label {
+      animation-delay: -3s;
+    }
+    .cta-swap:hover .cta-swap-label,
+    .cta-swap:focus-visible .cta-swap-label {
+      animation-play-state: paused;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta-swap-label + .cta-swap-label {
+      visibility: hidden;
+    }
+  }
+  @keyframes cta-swap {
+    0%, 46% { opacity: 1; translate: 0 0; }
+    50% { opacity: 0; translate: 0 -1.1em; }
+    50.01%, 96% { opacity: 0; translate: 0 1.1em; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+
   /* --- The Live Tracking strip ------------------------------------------
      Always dark, whatever the bar below it is doing, so it reads as a band
      of its own. Above the bar in z-order, so its box can hang over it. */

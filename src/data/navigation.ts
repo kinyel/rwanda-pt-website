@@ -198,7 +198,9 @@ export const primaryNav: NavGroup[] = [
      subject line and no "see all" link rather than a link to nowhere. */
   { titleKey: 'common.nav.products', items: productNav, introKey: 'products.index.title' },
   { titleKey: 'common.nav.services', items: serviceNav, introKey: 'services.index.title' },
-  { titleKey: 'common.nav.contact', href: routes.contact },
+  /* No "Contact" item: the bar's own button goes to the contact page, so a
+     second link to it was taken out in December 2026 at PrimeTrack's
+     request. The phone menu keeps its button too. */
 ];
 
 /** Footer columns. Mirrors the live footer's own grouping and naming. */

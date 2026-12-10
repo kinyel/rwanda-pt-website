@@ -72,6 +72,8 @@ export const common = {
 
   cta: {
     contactUs: 'Talk to our expert',
+    /** The header button takes turns between `contactUs` and this. */
+    contactUsAlt: 'Contact us',
     talkToUs: 'Talk to our team',
     getStarted: 'Get started',
     callUs: 'Call us',

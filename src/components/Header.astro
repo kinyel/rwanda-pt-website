@@ -209,9 +209,15 @@ const entries: NavEntry[] = primaryNav.map((group) => ({
       -->
       <a
         href={localizePath(routes.contact, locale)}
-        class="btn btn-sm btn-primaryInk hidden shrink-0 font-bold lg:inline-flex"
+        class="btn btn-sm btn-primaryInk cta-swap hidden shrink-0 font-bold lg:inline-flex"
       >
-        {t.common.cta.contactUs}
+        <!-- Two wordings taking turns every 3 seconds. Both stand in one grid
+             cell, so the button is always as wide as the longer one and the
+             bar never shifts. Screen readers hear the first only. -->
+        <span class="cta-swap-stack">
+          <span class="cta-swap-label">{t.common.cta.contactUs}</span>
+          <span class="cta-swap-label" aria-hidden="true">{t.common.cta.contactUsAlt}</span>
+        </span>
       </a>
     </div>
   </div>

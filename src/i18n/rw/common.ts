@@ -67,6 +67,7 @@ export const common: Translation<Dictionary['common']> = {
 
   cta: {
     contactUs: 'Vugana n’impuguke',
+    contactUsAlt: 'Twandikire',
     talkToUs: 'Vugana n’itsinda ryacu',
     getStarted: 'Tangira',
     callUs: 'Duhamagare',
