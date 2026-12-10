@@ -235,7 +235,10 @@ export default function MainNav({
     (index: number, restoreFocus = true) => {
       cancelClose();
       setOpenIndex(null);
-      if (restoreFocus) triggerFor(index)?.focus();
+      /* `preventScroll`: the trigger is in the pinned header and always on
+         screen, but Chrome otherwise "scrolls it into view", jumping the page
+         up by half a screen (see closeDrawer). */
+      if (restoreFocus) triggerFor(index)?.focus({ preventScroll: true });
     },
     [cancelClose, triggerFor],
   );
@@ -251,8 +254,11 @@ export default function MainNav({
     /* Focus must come back to the control that opened the drawer on EVERY
        close, not only on Escape. Closing on the backdrop used to drop focus
        on <body>, which puts a keyboard visitor back at the top of the
-       document with no idea where they are. */
-    if (restoreFocus) toggleRef.current?.focus();
+       document with no idea where they are.
+       `preventScroll`: the toggle sits in the pinned header, so it is always
+       on screen here, yet Chrome still "scrolled it into view", moving the
+       page up by most of a screen behind the closing drawer. */
+    if (restoreFocus) toggleRef.current?.focus({ preventScroll: true });
   }, []);
 
   /* Escape closes whichever layer is open. */
@@ -372,11 +378,19 @@ export default function MainNav({
     }
   };
 
-  /* Drawer: lock body scroll and trap focus while it is open. */
+  /* Drawer: lock page scroll and trap focus while it is open.
+     The lock goes on <html>, not <body>. Both carry `overflow-x: clip`
+     (global.css), so <body>'s overflow is not handed to the viewport: with
+     `overflow: hidden` on <body>, the body became a scroll container of its
+     own and the sticky header stopped pinning, dropping back to its place in
+     the page (off screen once scrolled) and leaving the drawer with no header
+     above it. The root's overflow applies to the viewport itself, so the page
+     keeps its scroll position and the header stays where it is. */
   useEffect(() => {
     if (!drawerOpen) return;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
+    const root = document.documentElement;
+    const { overflow } = root.style;
+    root.style.overflow = 'hidden';
 
     const panel = drawerRef.current;
     const focusables = () =>
@@ -401,7 +415,7 @@ export default function MainNav({
 
     panel?.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = overflow;
+      root.style.overflow = overflow;
       panel?.removeEventListener('keydown', onKeyDown);
     };
   }, [drawerOpen]);
