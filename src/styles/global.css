@@ -2401,9 +2401,9 @@
      allowed — see the script in BaseLayout. */
   /* --- Reading progress, with a triangle on it -------------------------
      A line along the top edge of the screen, lit up to a small triangle that
-     rides it as the page scrolls (`--sp`, written by BaseLayout). The
-     triangle points the way the reader is going and turns round when they
-     scroll back (`data-scroll-dir`).
+     rides it as the page scrolls (`--sp`, written on .site-progress by
+     BaseLayout). The triangle points the way the reader is going and turns
+     round when they scroll back (`data-scroll-dir`, on the same element).
 
      IN THE STACK: above the header (50), so it is never hidden under the
      bar, but below the "Menu" tab (55), so it slides behind that tab
@@ -2462,7 +2462,7 @@
     transform-origin: center;
     transition: transform 380ms var(--ease-out);
   }
-  :root[data-scroll-dir='up'] .sp-turn {
+  .site-progress[data-scroll-dir='up'] .sp-turn {
     transform: scaleX(-1);
   }
 
