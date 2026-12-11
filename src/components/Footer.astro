@@ -91,7 +91,7 @@ const socialPaths: Record<string, string> = {
                     href={social.url}
                     rel="noopener noreferrer"
                     target="_blank"
-                    class="btn btn-md btn-icon btn-secondaryOnDark"
+                    class="btn btn-md btn-icon btn-secondaryOnDark glass"
                   >
                     <span class="sr-only">{`${t.common.brand.name} ${social.name}`}</span>
                     <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -99,7 +99,7 @@ const socialPaths: Record<string, string> = {
                     </svg>
                   </a>
                 ) : (
-                  <span class="btn btn-md btn-icon btn-secondaryOnDark social-off" aria-disabled="true">
+                  <span class="btn btn-md btn-icon btn-secondaryOnDark glass social-off" aria-disabled="true">
                     <span class="sr-only">{`${t.common.brand.name} ${social.name}`}</span>
                     <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d={socialPaths[social.key]} />

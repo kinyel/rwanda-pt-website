@@ -732,9 +732,13 @@ const roleIcon: Record<OpeningKey, string> = {
   .driver-intro {
     max-width: 44rem;
   }
+  /* On the dark advert head: the site's dark glass (global.css --glass-*). */
   .job-status-dark {
-    border-color: rgb(255 255 255 / 0.14);
-    background-color: rgb(255 255 255 / 0.05);
+    border-color: transparent;
+    background-color: var(--glass-dark-fill);
+    background-image: var(--glass-dark-sheen);
+    background-origin: border-box;
+    box-shadow: var(--glass-dark-shadow);
     color: var(--color-ink-200);
   }
   .driver[data-ambient-off] .job-dot::after {

@@ -288,7 +288,11 @@
                        the anchor offset and the heroes all read it. The
                        mobile drawer is portalled to <body> (see MainNav), so
                        it reads these from :root rather than inheriting them
-                       from the header element. */
+                       from the header element. In the Christmas season
+                       the greetings bar sits in the header too, and
+                       season.css adds its measured height (--season-h)
+                       here, so everything that clears the header clears
+                       the bar as well. */
   :root {
     --header-strip-h: 2rem;
     --header-bar-h: 4.5rem;
@@ -296,6 +300,47 @@
   }
   @media (min-width: 64rem) {
     :root { --header-bar-h: 5rem; }
+  }
+
+  /* Glass: the finish every see-through button and box on the site shares,
+     modelled on Apple's glass (December 2026, ported from the Nigeria site):
+       - almost no fill: the surface is a shade lighter than what is behind
+         it, with a faint light pooled at the top-left (the sheen);
+       - Apple's edge: a thin white highlight along the top and the bottom
+         and a thin dark line down the sides. Each is a 1px inset shadow, so
+         on a pill or a circle it is full width at its own edge and fades
+         round the curve, light turning to dark. A white rim all round reads
+         as a border, which is what this replaces;
+       - a soft, deep drop shadow.
+     The blur (--glass-blur) is added only where it shows and costs little:
+     small boxes over still grounds, never over moving content, never on a
+     large panel. Dark is for dark grounds, light for light ones. Every rule
+     that paints a sheen also sets background-origin: border-box: glass keeps
+     a 1px transparent border, and a sheen sized to the padding box repeats
+     into it, drawing a stray line along the bottom and sides. */
+  :root {
+    --glass-blur: blur(20px) saturate(190%);
+
+    --glass-dark-fill: rgb(255 255 255 / 0.03);
+    --glass-dark-fill-hover: rgb(255 255 255 / 0.08);
+    --glass-dark-sheen: radial-gradient(130% 100% at 18% 0%, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 62%);
+    --glass-dark-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 -1px 0 rgb(255 255 255 / 0.16),
+      inset 1px 0 0 rgb(0 0 0 / 0.45),
+      inset -1px 0 0 rgb(0 0 0 / 0.45),
+      0 10px 28px -12px rgb(0 0 0 / 0.7);
+
+    --glass-light-fill: rgb(255 255 255 / 0.2);
+    --glass-light-fill-hover: rgb(255 255 255 / 0.45);
+    --glass-light-sheen: radial-gradient(130% 100% at 18% 0%, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 65%);
+    --glass-light-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      inset 0 -1px 0 rgb(255 255 255 / 0.7),
+      inset 1px 0 0 rgb(8 9 11 / 0.14),
+      inset -1px 0 0 rgb(8 9 11 / 0.14),
+      0 1px 2px rgb(8 9 11 / 0.06),
+      0 10px 28px -12px rgb(8 9 11 / 0.25);
   }
 
   /* NO SIDEWAYS SCROLL, ANYWHERE. Several things on the site sit past the
@@ -809,6 +854,45 @@
   .btn-icon {
     padding: 0;
     aspect-ratio: 1;
+  }
+
+  /* --- Glass ----------------------------------------------------------------
+     The shared glass (the --glass-* tokens in the base layer) as classes, for
+     see-through buttons, chips and icon holders. `glass` is for dark grounds,
+     `glass-light` for light ones. No blur here: over a flat ground it costs
+     and shows nothing; the few places that want it add --glass-blur
+     themselves. The border stays, transparent, so a box keeps its size when
+     it changes finish. On a .btn these replace the variant's plate, so they
+     are written to win over it (.btn.glass). */
+  .glass,
+  .btn.glass {
+    border: 1px solid transparent;
+    background-color: var(--glass-dark-fill);
+    background-image: var(--glass-dark-sheen);
+    background-origin: border-box;
+    box-shadow: var(--glass-dark-shadow);
+  }
+  .btn.glass {
+    background-clip: border-box;
+    color: #fff;
+  }
+  .btn.glass:hover {
+    background-color: var(--glass-dark-fill-hover);
+    background-image: var(--glass-dark-sheen);
+    box-shadow: var(--glass-dark-shadow);
+  }
+  .btn.glass:active {
+    background-color: var(--glass-dark-fill-hover);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.35),
+      var(--glass-dark-shadow);
+  }
+  .glass-light {
+    border: 1px solid transparent;
+    background-color: var(--glass-light-fill);
+    background-image: var(--glass-light-sheen);
+    background-origin: border-box;
+    box-shadow: var(--glass-light-shadow);
   }
 
   /* =====================================================================
@@ -1913,13 +1997,15 @@
 
   /* --- The Live Tracking strip ------------------------------------------
      Always dark, whatever the bar below it is doing, so it reads as a band
-     of its own. Above the bar in z-order, so its box can hang over it. */
+     of its own. Above the bar in z-order, so its box can hang over it. A
+     hairline along its foot, inside its height (border-box), so nothing
+     moves; strong enough to read as a line against the dark bar below. */
   .header-strip {
     position: relative;
     z-index: 2;
     height: var(--header-strip-h);
     background: var(--color-ink-950);
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    border-bottom: 1px solid rgb(255 255 255 / 0.16);
     color: #fff;
   }
   .header-strip-inner {
@@ -1934,29 +2020,37 @@
     height: 100%;
     align-items: center;
   }
+  /* The site's dark glass (--glass-* above), with the corners every button
+     has. The blur is on this small button only: the strip behind it is
+     still, and a blur on an ancestor would trap the fixed drawer. */
   .live-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     height: 1.5rem;
-    padding-inline: 0.7rem;
-    border: 1px solid rgb(255 255 255 / 0.24);
-    border-radius: 0;
+    padding-inline: 0.8rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-btn);
+    background-color: var(--glass-dark-fill);
+    background-image: var(--glass-dark-sheen);
+    background-origin: border-box;
+    box-shadow: var(--glass-dark-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     font-size: 0.75rem;
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0.02em;
     color: #fff;
-    transition:
-      border-color var(--duration-fast) var(--ease-prime),
-      background-color var(--duration-fast) var(--ease-prime);
+    transition: background-color var(--duration-fast) var(--ease-prime);
   }
   .live-btn:hover {
-    border-color: rgb(255 255 255 / 0.55);
-    background-color: rgb(255 255 255 / 0.07);
+    background-color: var(--glass-dark-fill-hover);
   }
   .header-strip :focus-visible {
     outline-color: #fff;
+    outline-offset: 2px;
+    border-radius: var(--radius-btn);
   }
   /* A red location pin. */
   .live-pin {
