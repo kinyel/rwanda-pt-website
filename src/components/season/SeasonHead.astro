@@ -5,9 +5,7 @@
  * The inline script reads today's date in Kigali (or a test date from the
  * URL), decides whether the season is on and, if it is, sets
  * data-season="christmas" on <html>, plus data-season-year (the year the
- * season started, so 1 January belongs to the previous December),
- * data-season-bar="closed" if the visitor has dismissed this season's bar,
- * and data-season-phase, which picks the bar's greeting for the day.
+ * season started, so 1 January belongs to the previous December).
  * All of that happens before the body is parsed, so festive elements are
  * either there from the first frame or never: no flash, no layout shift.
  *
@@ -34,7 +32,6 @@ const cfg = {
   e: season.end.month * 100 + season.end.day,
   tz: season.timeZone,
   o: season.override,
-  key: season.dismissKeyPrefix,
   pre: preload ? preload.srcSet : '',
   preSrc: preload ? preload.src : '',
 };
@@ -71,16 +68,7 @@ const logoVars =
       var sy = cfg.s > cfg.e && k < cfg.e ? y - 1 : y;
       d.setAttribute('data-season', cfg.id);
       d.setAttribute('data-season-year', String(sy));
-      /* Which greeting the bar opens with (config greetings). A forced-on
-         day outside December and January uses the first. */
-      d.setAttribute(
-        'data-season-phase',
-        m === 12 ? (day < 25 ? 'before' : day === 25 ? 'christmas' : 'between') : m === 1 ? 'newYear' : 'before',
-      );
       if (q.has('logo-check')) d.setAttribute('data-logo-check', '');
-      try {
-        if (localStorage.getItem(cfg.key + sy)) d.setAttribute('data-season-bar', 'closed');
-      } catch (e) {}
       if (cfg.pre) {
         var l = document.createElement('link');
         l.rel = 'preload';

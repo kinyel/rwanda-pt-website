@@ -19,6 +19,9 @@
  * (company.trackingUrl). Pointing at it, or tabbing to it, opens a small box
  * that says what it is; Escape closes that box. The strip is part of the
  * header, so it hides and returns with the bar, and --header-h counts it.
+ * In the Christmas season the greetings bar sits above the strip, inside the
+ * header too (components/season/SeasonBar.astro), and --header-h counts it
+ * as well.
  *
  * ONE BAR. There used to be a utility strip above the bar for the phone number
  * and the region. Both now live in the bar itself, as one bordered group
@@ -67,6 +70,7 @@
  * every page's first section is the one it was rendered for.
  */
 import Logo from './Logo.astro';
+import SeasonBar from './season/SeasonBar.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import CountrySwitcher from './CountrySwitcher.astro';
 import MainNav, { type NavEntry } from './MainNav';
@@ -122,6 +126,9 @@ const entries: NavEntry[] = primaryNav.map((group) => ({
   <!-- Background, blur and hairline, on their own layer. See global.css for
        why this is not on the header element itself. -->
   <div class="site-header-surface" aria-hidden="true"></div>
+
+  <!-- Season's greetings, Christmas season only (components/season/). -->
+  <SeasonBar locale={locale} />
 
   <!-- The Live Tracking strip. -->
   <div class="header-strip">

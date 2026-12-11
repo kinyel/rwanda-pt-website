@@ -34,23 +34,13 @@ that a native speaker has not yet seen. Noheli = Christmas, Ubunani = New Year�
 
 | Key | English | Kinyarwanda |
 | --- | --- | --- |
-| `season.greetings.before` | Merry Christmas and Happy New Year in advance from everyone at PrimeTrack. We’re open all season: PrimeCARE is on duty 24/7, including Christmas Day and New Year’s Day. | Twebwe twese muri PrimeTrack tubifurije Noheli nziza n’Umwaka mushya muhire hakiri kare. Dukora iminsi mikuru yose: PrimeCARE iri ku kazi 24/7, harimo ku munsi wa Noheli no ku munsi w’Ubunani. |
-| `season.greetings.christmas` | Merry Christmas from everyone at PrimeTrack. We’re open today and all season: PrimeCARE is on duty 24/7, including New Year’s Day. | Twebwe twese muri PrimeTrack tubifurije Noheli nziza. Uyu munsi turakora, kandi dukora iminsi mikuru yose: PrimeCARE iri ku kazi 24/7, harimo ku munsi w’Ubunani. |
-| `season.greetings.between` | A belated Merry Christmas, and Happy New Year in advance, from everyone at PrimeTrack. We’re open all season: PrimeCARE is on duty 24/7, including New Year’s Day. | Twebwe twese muri PrimeTrack tubifurije Noheli nziza n’ubwo yarenze, n’Umwaka mushya muhire hakiri kare. Dukora iminsi mikuru yose: PrimeCARE iri ku kazi 24/7, harimo ku munsi w’Ubunani. |
-| `season.greetings.newYear` | A belated Merry Christmas and a Happy New Year from everyone at PrimeTrack. We’re open today and every day: PrimeCARE is on duty 24/7. | Twebwe twese muri PrimeTrack tubifurije Noheli nziza n’ubwo yarenze, n’Umwaka mushya muhire. Uyu munsi turakora, kandi dukora buri munsi: PrimeCARE iri ku kazi 24/7. |
-| `season.greetingsShort.before` | Merry Christmas and Happy New Year in advance from PrimeTrack. PrimeCARE is on duty 24/7. | PrimeTrack ibifurije Noheli nziza n’Umwaka mushya muhire hakiri kare. PrimeCARE iri ku kazi 24/7. |
-| `season.greetingsShort.christmas` | Merry Christmas from PrimeTrack. We’re open today: PrimeCARE is on duty 24/7. | PrimeTrack ibifurije Noheli nziza. Uyu munsi turakora: PrimeCARE iri ku kazi 24/7. |
-| `season.greetingsShort.between` | Happy New Year in advance from PrimeTrack. PrimeCARE is on duty 24/7. | PrimeTrack ibifurije Umwaka mushya muhire hakiri kare. PrimeCARE iri ku kazi 24/7. |
-| `season.greetingsShort.newYear` | A Happy New Year from PrimeTrack. We’re open today: PrimeCARE is on duty 24/7. | PrimeTrack ibifurije Umwaka mushya muhire. Uyu munsi turakora: PrimeCARE iri ku kazi 24/7. |
 | `season.bar.label` | Season’s greetings | Indamutso y’iminsi mikuru |
-| `season.bar.cta` | Call PrimeCARE | Hamagara PrimeCARE |
-| `season.bar.ctaLabel` | Call PrimeCARE on {phone} | Hamagara PrimeCARE kuri {phone} |
-| `season.bar.close` | Close the season’s greetings | Funga indamutso y’iminsi mikuru |
+| `season.bar.message` | Season’s Greetings from PrimeTrack! Rest assured we’re open throughout the holidays. PrimeCARE is on duty 24/7, just a call away & ready to serve you. Stay Safe, Stay Connected! | PrimeTrack ibifurije iminsi mikuru myiza! Mwizere ko dukora mu minsi mikuru yose. PrimeCARE iri ku kazi 24/7, ni uguhamagara gusa, kandi yiteguye kubakorera. Mugire umutekano, mukomeze guhuzwa! |
 | `season.kicker.greeting` | Season’s greetings | Iminsi mikuru myiza |
 | `season.kicker.duty` | On duty 24/7 all holiday | Turi ku kazi 24/7 mu minsi mikuru yose |
 | `season.section.eyebrow` | Open all season | Dukora iminsi mikuru yose |
 | `season.section.title` | While you celebrate, we keep watch | Mu gihe mwizihiza, twe turi maso |
-| `season.section.lead` | Thank you for trusting PrimeTrack with your vehicles and fleets this year. Our team stays on duty through Christmas and New Year, so you can travel, rest and celebrate knowing someone is watching. | Murakoze kwizera PrimeTrack ku binyabiziga byanyu muri uyu mwaka. Itsinda ryacu rikomeza akazi muri Noheli no mu Bunani, kugira ngo mushobore gukora ingendo, kuruhuka no kwizihiza muzi ko hari ubacungira. |
+| `season.section.lead` | We thank you for trusting PrimeTrack with your vehicles and fleets this year. Our team stays on duty throughout the festive season so you can travel, celebrate & rest assured knowing you’re connected. | Turabashimira kuba mwarizeye PrimeTrack ku binyabiziga byanyu muri uyu mwaka. Itsinda ryacu rikomeza akazi mu minsi mikuru yose, kugira ngo mushobore gukora ingendo, kwizihiza no gutuza, muzi ko muhujwe natwe. |
 | `season.section.call` | Call PrimeCARE | Hamagara PrimeCARE |
 | `season.section.guide` | Festive safety guide | Inama z’umutekano mu minsi mikuru |
 | `season.section.tips[0].title` | Check every tracker before the trip | Genzura buri gikoresho mbere y’urugendo |

@@ -32,15 +32,16 @@
  *                            them up; see `logos` below
  *
  * COPY RULES
- * Every greeting says PrimeCARE is on duty; none may suggest a closure. Only
+ * The greeting says PrimeCARE is on duty; nothing may suggest a closure. Only
  * features this site already describes. No em dashes, no years. The English
- * greetings are PrimeTrack's own, supplied in December 2026. The Kinyarwanda
- * is a draft awaiting a native speaker (TODO(rw-review)); every string is
- * listed in docs/translation-checklist.md by `npm run i18n:status`.
+ * greeting and the section's lead are PrimeTrack's own, supplied in December
+ * 2026 (the lead adapted from the Nigeria site's to "your vehicles and
+ * fleets", as this site serves private owners too). The Kinyarwanda is a
+ * draft awaiting a native speaker (TODO(rw-review)); every string is listed
+ * in docs/translation-checklist.md by `npm run i18n:status`.
  */
 
 export type SeasonOverride = 'auto' | 'on' | 'off';
-export type SeasonPhase = 'before' | 'christmas' | 'between' | 'newYear';
 
 export interface SeasonLogo {
   /** File name inside src/assets/christmas/. A missing file is fine: the
@@ -63,23 +64,13 @@ export interface SeasonTip {
 }
 
 export interface SeasonCopy {
-  /** The greetings bar's message, chosen by the date in Kigali.
-      before     5 to 24 December (from the start date to Christmas Eve)
-      christmas  25 December
-      between    26 to 31 December
-      newYear    1 January (and any later day, if `end` is moved past it) */
-  greetings: Record<SeasonPhase, string>;
-  /** The same four, shorter, for phones only, so the bar stays small enough
-      to leave the hero's main button on the first screen. Each is cut from
-      the full greeting above, not new wording. */
-  greetingsShort: Record<SeasonPhase, string>;
   bar: {
     /** The bar's landmark name for screen readers. */
     label: string;
-    cta: string;
-    /** Screen readers: {phone} is replaced with the number. */
-    ctaLabel: string;
-    close: string;
+    /** The one message the bar carries all season, at every width. The
+        opening greeting, up to and including its first "!", is set in gold;
+        the rest is white. Without a "!" the whole message is white. */
+    message: string;
   };
   /** The line above the homepage H1, in two parts either side of a dot. */
   kicker: { greeting: string; duty: string };
@@ -95,33 +86,16 @@ export interface SeasonCopy {
 }
 
 const en: SeasonCopy = {
-  greetings: {
-    before:
-      'Merry Christmas and Happy New Year in advance from everyone at PrimeTrack. We’re open all season: PrimeCARE is on duty 24/7, including Christmas Day and New Year’s Day.',
-    christmas:
-      'Merry Christmas from everyone at PrimeTrack. We’re open today and all season: PrimeCARE is on duty 24/7, including New Year’s Day.',
-    between:
-      'A belated Merry Christmas, and Happy New Year in advance, from everyone at PrimeTrack. We’re open all season: PrimeCARE is on duty 24/7, including New Year’s Day.',
-    newYear:
-      'A belated Merry Christmas and a Happy New Year from everyone at PrimeTrack. We’re open today and every day: PrimeCARE is on duty 24/7.',
-  },
-  greetingsShort: {
-    before: 'Merry Christmas and Happy New Year in advance from PrimeTrack. PrimeCARE is on duty 24/7.',
-    christmas: 'Merry Christmas from PrimeTrack. We’re open today: PrimeCARE is on duty 24/7.',
-    between: 'Happy New Year in advance from PrimeTrack. PrimeCARE is on duty 24/7.',
-    newYear: 'A Happy New Year from PrimeTrack. We’re open today: PrimeCARE is on duty 24/7.',
-  },
   bar: {
     label: 'Season’s greetings',
-    cta: 'Call PrimeCARE',
-    ctaLabel: 'Call PrimeCARE on {phone}',
-    close: 'Close the season’s greetings',
+    message:
+      'Season’s Greetings from PrimeTrack! Rest assured we’re open throughout the holidays. PrimeCARE is on duty 24/7, just a call away & ready to serve you. Stay Safe, Stay Connected!',
   },
   kicker: { greeting: 'Season’s greetings', duty: 'On duty 24/7 all holiday' },
   section: {
     eyebrow: 'Open all season',
     title: 'While you celebrate, we keep watch',
-    lead: 'Thank you for trusting PrimeTrack with your vehicles and fleets this year. Our team stays on duty through Christmas and New Year, so you can travel, rest and celebrate knowing someone is watching.',
+    lead: 'We thank you for trusting PrimeTrack with your vehicles and fleets this year. Our team stays on duty throughout the festive season so you can travel, celebrate & rest assured knowing you’re connected.',
     call: 'Call PrimeCARE',
     guide: 'Festive safety guide',
     tips: [
@@ -150,35 +124,20 @@ const en: SeasonCopy = {
 };
 
 /* TODO(rw-review): draft, added December 2026, not yet seen by a native
-   speaker. Noheli = Christmas, Ubunani = New Year's Day. */
+   speaker. Noheli = Christmas, Ubunani = New Year's Day. The bar's message
+   and the section's lead were redrafted on 11 December 2026 from the new
+   English. */
 const rw: SeasonCopy = {
-  greetings: {
-    before:
-      'Twebwe twese muri PrimeTrack tubifurije Noheli nziza n’Umwaka mushya muhire hakiri kare. Dukora iminsi mikuru yose: PrimeCARE iri ku kazi 24/7, harimo ku munsi wa Noheli no ku munsi w’Ubunani.',
-    christmas:
-      'Twebwe twese muri PrimeTrack tubifurije Noheli nziza. Uyu munsi turakora, kandi dukora iminsi mikuru yose: PrimeCARE iri ku kazi 24/7, harimo ku munsi w’Ubunani.',
-    between:
-      'Twebwe twese muri PrimeTrack tubifurije Noheli nziza n’ubwo yarenze, n’Umwaka mushya muhire hakiri kare. Dukora iminsi mikuru yose: PrimeCARE iri ku kazi 24/7, harimo ku munsi w’Ubunani.',
-    newYear:
-      'Twebwe twese muri PrimeTrack tubifurije Noheli nziza n’ubwo yarenze, n’Umwaka mushya muhire. Uyu munsi turakora, kandi dukora buri munsi: PrimeCARE iri ku kazi 24/7.',
-  },
-  greetingsShort: {
-    before: 'PrimeTrack ibifurije Noheli nziza n’Umwaka mushya muhire hakiri kare. PrimeCARE iri ku kazi 24/7.',
-    christmas: 'PrimeTrack ibifurije Noheli nziza. Uyu munsi turakora: PrimeCARE iri ku kazi 24/7.',
-    between: 'PrimeTrack ibifurije Umwaka mushya muhire hakiri kare. PrimeCARE iri ku kazi 24/7.',
-    newYear: 'PrimeTrack ibifurije Umwaka mushya muhire. Uyu munsi turakora: PrimeCARE iri ku kazi 24/7.',
-  },
   bar: {
     label: 'Indamutso y’iminsi mikuru',
-    cta: 'Hamagara PrimeCARE',
-    ctaLabel: 'Hamagara PrimeCARE kuri {phone}',
-    close: 'Funga indamutso y’iminsi mikuru',
+    message:
+      'PrimeTrack ibifurije iminsi mikuru myiza! Mwizere ko dukora mu minsi mikuru yose. PrimeCARE iri ku kazi 24/7, ni uguhamagara gusa, kandi yiteguye kubakorera. Mugire umutekano, mukomeze guhuzwa!',
   },
   kicker: { greeting: 'Iminsi mikuru myiza', duty: 'Turi ku kazi 24/7 mu minsi mikuru yose' },
   section: {
     eyebrow: 'Dukora iminsi mikuru yose',
     title: 'Mu gihe mwizihiza, twe turi maso',
-    lead: 'Murakoze kwizera PrimeTrack ku binyabiziga byanyu muri uyu mwaka. Itsinda ryacu rikomeza akazi muri Noheli no mu Bunani, kugira ngo mushobore gukora ingendo, kuruhuka no kwizihiza muzi ko hari ubacungira.',
+    lead: 'Turabashimira kuba mwarizeye PrimeTrack ku binyabiziga byanyu muri uyu mwaka. Itsinda ryacu rikomeza akazi mu minsi mikuru yose, kugira ngo mushobore gukora ingendo, kwizihiza no gutuza, muzi ko muhujwe natwe.',
     call: 'Hamagara PrimeCARE',
     guide: 'Inama z’umutekano mu minsi mikuru',
     tips: [
@@ -213,11 +172,6 @@ export const season = {
   end: { month: 1, day: 2 },
   timeZone: 'Africa/Kigali',
   override: 'auto' as SeasonOverride,
-
-  /** The bar's dismissal is remembered per season under this prefix plus the
-      year the season started, so 1 January still counts as the season that
-      began in December, and next year's bar shows again. */
-  dismissKeyPrefix: 'pt-xmas-dismissed-',
 
   /** The festive safety article (src/content/articles and articles-rw), which
       the homepage section links to. It is live all year. */
@@ -256,7 +210,6 @@ export function seasonCopy(locale: 'en' | 'rw', phone: string): SeasonCopy {
   const fill = (s: string) => s.replaceAll('{phone}', phone);
   return {
     ...c,
-    bar: { ...c.bar, ctaLabel: fill(c.bar.ctaLabel) },
     section: { ...c.section, tips: c.section.tips.map((tip) => ({ ...tip, body: fill(tip.body) })) },
   };
 }

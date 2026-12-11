@@ -14,7 +14,6 @@ import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent';
 import TungaPopup from '../components/TungaPopup.astro';
 import SeasonHead from '../components/season/SeasonHead.astro';
-import SeasonBar from '../components/season/SeasonBar.astro';
 import { prepareSeasonLogo } from '../components/season/logos';
 import { useTranslations, localeMeta, LOCALES, localizePath, type Locale } from '../i18n';
 import { routes } from '../data/routes';
@@ -289,9 +288,6 @@ const jsonLd = [organizationSchema(logoUrl), ...schemas];
     >
       {t.common.nav.skipToContent}
     </a>
-
-    <!-- Hidden unless the Christmas season is on; see components/season/. -->
-    <SeasonBar locale={locale} />
 
     <Header locale={locale} path={path} switcherFallback={switcherFallback} navTheme={navTheme} />
 

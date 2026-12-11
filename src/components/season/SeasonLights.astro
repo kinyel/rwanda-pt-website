@@ -1,46 +1,190 @@
 ---
 /**
- * A string of lights along the homepage hero's top edge, just under the
- * header. Decorative (aria-hidden), drawn at build time as one SVG, hidden
- * unless the season is on. The bulbs twinkle gently and hold still under
- * reduced motion.
+ * A string of Christmas lights along the homepage hero's top edge, just under
+ * the header, or (place="section") along the top edge of a section.
+ * Decorative (aria-hidden), drawn at build time, hidden unless the season is
+ * on. Rebuilt in December 2026 as on the Nigeria site.
+ *
+ * The look: realistic, not cartoonish. C7 glass bulbs in ridged plastic
+ * sockets clipped onto a twisted dark green cable that sags naturally between
+ * hooks, two bulbs to each sag, each bulb hanging a little off true as the
+ * cable turns. The glass is white-hot at the filament and deepens to
+ * saturated colour at its edges, with a reflection streak, a pin highlight
+ * and a faint rim catch-light on the far side. Each bulb throws a soft round
+ * glow that lights the cable near it, and a faint warm wash falls on the page
+ * below the string. Mostly warm white, with amber, brand orange and a deep
+ * red.
+ *
+ * Motion: no blinking. Each bulb "breathes": its lit glass and glow ease down
+ * to about 70% and back over 7 to 9 seconds, four groups out of step, so the
+ * string shimmers slowly and never pulses together. Still under reduced
+ * motion, and paused while off screen (data-ambient, BaseLayout).
+ *
+ * Performance: everything is drawn once, at build time, as SVG with gradients
+ * only (no filters). Layers: the base (cable, sockets, unlit glass), four lit
+ * layers (glow and lit glass, one per breathing group) whose opacity is
+ * animated as a whole, which the browser runs on the compositor, and a top
+ * layer of reflections, which stay put as real reflections do. Gradients and
+ * shapes are defined once and reused (<use>). Their ids carry `place`, so two
+ * strings on one page never share (or steal) each other's gradients.
  *
  * The strip is wider than any screen and centred, so narrow screens show the
- * middle of it rather than a squeezed copy. Its box is clipped to the width
- * of its parent, so it can never make the page wider than the screen.
+ * middle of it rather than a squeezed copy. Its box is clipped to its parent's
+ * width, so it can never make the page wider than the screen. Content placed
+ * under it reads --season-lights-clear (season.css) to stay clear of the
+ * bulbs.
  */
-const SPAN = 112; // px between bulbs
-const COUNT = 24;
-const WIDTH = SPAN * COUNT;
-const SAG = 12;
-/* Brand orange, the hat's red, warm white, brand light orange. */
-const colours = ['#f35d01', '#d0161c', '#fff4ec', '#ff8c00'];
+interface Props {
+  place?: 'hero' | 'section';
+}
+const { place = 'hero' } = Astro.props;
+const id = (name: string) => `sl-${place}-${name}`;
 
-const wire = Array.from({ length: COUNT }, (_, i) => {
-  const x0 = i * SPAN;
-  return `${i === 0 ? `M${x0} 3` : ''}Q${x0 + SPAN / 2} ${3 + SAG * 2} ${x0 + SPAN} 3`;
-}).join(' ');
+const SCALLOP = 224; // px between hooks; two bulbs hang in each sag
+const SCALLOPS = 12;
+const WIDTH = SCALLOP * SCALLOPS;
+const HEIGHT = 84;
+const HOOK_Y = 4;
+/* Each sag a little different, as a hand-hung string is. */
+const sags = [15, 13, 16, 14, 15.5, 13.5];
+/* Slight tilt off true per bulb, in degrees, repeating. */
+const jitter = [-3, 2, -1, 4, -4, 1, 3, -2];
 
-const bulbs = Array.from({ length: COUNT }, (_, i) => ({
-  x: i * SPAN + SPAN / 2,
-  y: 3 + SAG, // the low point of each scallop
-  colour: colours[i % colours.length],
-}));
+type Glass = { core: string; mid: string; edge: string; deep: string; glow: string; unlit: string };
+const glass: Record<string, Glass> = {
+  warm: { core: '#fff6e0', mid: '#ffdc98', edge: '#e39a3a', deep: '#8f5310', glow: '#ffc56e', unlit: '#b8894a' },
+  amber: { core: '#ffedb8', mid: '#ffb43a', edge: '#d9790c', deep: '#753902', glow: '#ffa833', unlit: '#9a5f12' },
+  orange: { core: '#ffdcb4', mid: '#ff7a1a', edge: '#cf4900', deep: '#682200', glow: '#ff7413', unlit: '#8f3a06' },
+  red: { core: '#ffd6cc', mid: '#ef3a3f', edge: '#b3121a', deep: '#55060b', glow: '#ff3a36', unlit: '#7a0d12' },
+};
+/* Warm white leads; the colours are spaced so no two neighbours match. */
+const order = ['warm', 'amber', 'red', 'warm', 'orange', 'amber', 'warm', 'red', 'orange', 'warm', 'amber', 'orange'];
+
+const wire =
+  `M0 ${HOOK_Y}` +
+  Array.from({ length: SCALLOPS }, (_, i) => {
+    const sag = sags[i % sags.length];
+    const x0 = i * SCALLOP;
+    return ` Q${x0 + SCALLOP / 2} ${HOOK_Y + 2 * sag} ${x0 + SCALLOP} ${HOOK_Y}`;
+  }).join('');
+
+/* Bulbs a quarter and three quarters of the way along each sag, on the
+   curve, hanging at a share of the cable's angle there. */
+const bulbs = Array.from({ length: SCALLOPS * 2 }, (_, n) => {
+  const i = Math.floor(n / 2);
+  const t = n % 2 === 0 ? 0.25 : 0.75;
+  const sag = sags[i % sags.length];
+  const x = i * SCALLOP + SCALLOP * t;
+  const y = HOOK_Y + 4 * sag * t * (1 - t);
+  const slope = (4 * sag * (1 - 2 * t)) / SCALLOP;
+  const angle = (Math.atan(slope) * 180) / Math.PI;
+  const tilt = angle * 0.55 + jitter[n % jitter.length];
+  return { x: +x.toFixed(2), y: +y.toFixed(2), tilt: +tilt.toFixed(2), colour: order[n % order.length], group: n % 4 };
+});
+const groups = [0, 1, 2, 3].map((g) => bulbs.filter((b) => b.group === g));
+const at = (b: (typeof bulbs)[number]) => `translate(${b.x} ${b.y}) rotate(${b.tilt})`;
+
+/* The glass: a C7 bulb hanging from its socket, neck at y 9, tip at 29.4. */
+const GLASS =
+  'M-2.7 9C-2.7 11-5.8 13-5.8 17.8C-5.8 23.4-2.6 28.6 0 29.4C2.6 28.6 5.8 23.4 5.8 17.8C5.8 13 2.7 11 2.7 9Z';
+const viewBox = `0 0 ${WIDTH} ${HEIGHT}`;
 ---
 
-<div class="season-lights season-only" aria-hidden="true">
-  <svg width={WIDTH} height="40" viewBox={`0 0 ${WIDTH} 40`} focusable="false">
-    <path d={wire} fill="none" stroke="rgb(255 255 255 / 0.22)" stroke-width="1.25"></path>
+<div class:list={['season-lights season-only', place === 'section' && 'is-section']} aria-hidden="true" data-ambient>
+  {/* Base: cable, clips, sockets and the unlit glass. */}
+  <svg width={WIDTH} height={HEIGHT} viewBox={viewBox} focusable="false" class="sl-base">
+    <defs>
+      <linearGradient id={id('socket')} x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#0a100c" />
+        <stop offset="0.3" stop-color="#2a382e" />
+        <stop offset="0.45" stop-color="#46584b" />
+        <stop offset="0.7" stop-color="#1b251e" />
+        <stop offset="1" stop-color="#070b08" />
+      </linearGradient>
+      {
+        Object.entries(glass).map(([name, g]) => (
+          <>
+            <radialGradient id={id(`unlit-${name}`)} cx="0.45" cy="0.4" r="0.75" fx="0.42" fy="0.34">
+              <stop offset="0" stop-color={g.unlit} />
+              <stop offset="0.65" stop-color={g.deep} />
+              <stop offset="1" stop-color="#140806" />
+            </radialGradient>
+            <radialGradient id={id(`lit-${name}`)} cx="0.47" cy="0.4" r="0.72" fx="0.46" fy="0.33">
+              <stop offset="0" stop-color="#fffdf7" />
+              <stop offset="0.16" stop-color={g.core} />
+              <stop offset="0.48" stop-color={g.mid} />
+              <stop offset="0.84" stop-color={g.edge} />
+              <stop offset="1" stop-color={g.deep} />
+            </radialGradient>
+            <radialGradient id={id(`glow-${name}`)}>
+              <stop offset="0" stop-color={g.glow} stop-opacity="0.55" />
+              <stop offset="0.16" stop-color={g.glow} stop-opacity="0.34" />
+              <stop offset="0.38" stop-color={g.glow} stop-opacity="0.14" />
+              <stop offset="0.66" stop-color={g.glow} stop-opacity="0.04" />
+              <stop offset="1" stop-color={g.glow} stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id={id(`hot-${name}`)}>
+              <stop offset="0" stop-color="#fffefa" stop-opacity="0.95" />
+              <stop offset="0.45" stop-color={g.core} stop-opacity="0.55" />
+              <stop offset="1" stop-color={g.core} stop-opacity="0" />
+            </radialGradient>
+            <g id={id(`lit-bulb-${name}`)}>
+              <circle cy="19" r="36" fill={`url(#${id(`glow-${name}`)})`} />
+              <path d={GLASS} fill={`url(#${id(`lit-${name}`)})`} />
+              {/* The filament's heat, soft-edged. */}
+              <ellipse cy="16" rx="3.6" ry="5.4" fill={`url(#${id(`hot-${name}`)})`} />
+            </g>
+          </>
+        ))
+      }
+      <g id={id('fitting')}>
+        <rect x="-2.6" y="-2.1" width="5.2" height="3.6" rx="1" fill="#0c130e" />
+        <rect x="-3.4" y="1.1" width="6.8" height="7.3" rx="1.3" fill={`url(#${id('socket')})`} />
+        <path d="M-3.4 3.4h6.8M-3.4 5.6h6.8" stroke="#000" stroke-opacity="0.4" stroke-width="0.6" />
+        <rect x="-3.8" y="7.5" width="7.6" height="1.7" rx="0.6" fill="#0b110d" />
+      </g>
+    </defs>
+
+    {/* The cable: a dark body, its strands, and light along its top. */}
+    <path d={wire} fill="none" stroke="#0a120d" stroke-width="2.8" stroke-linecap="round" />
+    <path d={wire} fill="none" stroke="#1f2c23" stroke-width="1.9" />
+    <path d={wire} fill="none" stroke="#33463a" stroke-width="1" stroke-dasharray="1.6 3.4" stroke-linecap="round" />
+    <path d={wire} fill="none" stroke="rgb(255 240 220 / 0.14)" stroke-width="0.5" transform="translate(0 -0.7)" />
+
     {
-      bulbs.map((b, i) => (
-        <g class={`sl-bulb sl-${i % 5}`} transform={`translate(${b.x} ${b.y})`}>
-          <circle class="sl-halo" cy="10" r="10" fill={b.colour} />
-          <rect x="-2.2" y="-0.5" width="4.4" height="4" rx="1" fill="#5a6472" />
-          <ellipse cy="9.5" rx="3.6" ry="5.4" fill={b.colour} />
-          <ellipse cx="-1.1" cy="7.6" rx="0.9" ry="1.8" fill="#fff" opacity="0.6" />
+      bulbs.map((b) => (
+        <g transform={at(b)}>
+          <use href={`#${id('fitting')}`} />
+          <path d={GLASS} fill={`url(#${id(`unlit-${b.colour}`)})`} />
+          <ellipse cy="9.6" rx="2.6" ry="0.9" fill="#000" opacity="0.35" />
         </g>
       ))
     }
+  </svg>
+
+  {/* Lit: the glow and the lit glass, one layer per breathing group. */}
+  {
+    groups.map((group, g) => (
+      <svg width={WIDTH} height={HEIGHT} viewBox={viewBox} focusable="false" class={`sl-phase sl-${g}`}>
+        {group.map((b) => (
+          <use href={`#${id(`lit-bulb-${b.colour}`)}`} transform={at(b)} />
+        ))}
+      </svg>
+    ))
+  }
+
+  {/* Reflections: environment light on the glass and the sockets. */}
+  <svg width={WIDTH} height={HEIGHT} viewBox={viewBox} focusable="false" class="sl-top">
+    <defs>
+      <g id={id('shine')}>
+        <path d="M-4 13.8C-4.7 17-4.4 21.4-2.6 24.6" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="1.05" stroke-linecap="round" />
+        <ellipse cx="-2.1" cy="12.6" rx="0.95" ry="1.5" fill="#fff" opacity="0.85" />
+        <path d="M4 14.6C4.6 17.6 4.3 20.8 3 23.4" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="0.7" stroke-linecap="round" />
+        <ellipse cy="27.6" rx="1.2" ry="0.7" fill="#fff" opacity="0.28" />
+        <rect x="-2.3" y="1.6" width="0.9" height="6.3" rx="0.45" fill="#fff" opacity="0.13" />
+      </g>
+    </defs>
+    {bulbs.map((b) => <use href={`#${id('shine')}`} transform={at(b)} />)}
   </svg>
 </div>
 
@@ -53,9 +197,27 @@ const bulbs = Array.from({ length: COUNT }, (_, i) => ({
     left: 0;
     right: 0;
     z-index: 3;
-    height: 40px;
+    height: 84px;
     overflow: hidden;
     pointer-events: none;
+  }
+  .season-lights.is-section {
+    top: 0;
+  }
+  /* The warm light the string throws on the page just below it. It fades
+     in over the first few pixels, so it never draws a line along the
+     header's foot. */
+  .season-lights::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgb(255 184 110 / 0) 0,
+      rgb(255 184 110 / 0.07) 16px,
+      rgb(255 184 110 / 0.025) 55%,
+      rgb(255 184 110 / 0)
+    );
   }
   /* `transform`, not `translate`: the build's CSS minifier can drop a
      `translate` that shares a rule with other transforms. */
@@ -66,30 +228,34 @@ const bulbs = Array.from({ length: COUNT }, (_, i) => ({
     max-width: none;
     transform: translateX(-50%);
   }
-  /* Smaller on a phone, where the hero's copy starts closer under the header. */
-  @media (width < 48rem) {
-    .season-lights svg {
-      transform: translateX(-50%) scale(0.72);
-      transform-origin: 50% 0;
+  /* Breathing, not blinking: each group eases to about 70% and back, at its
+     own pace, so the string never pulses together. */
+  .sl-phase {
+    animation: sl-breathe 7.4s ease-in-out infinite;
+  }
+  .sl-1 {
+    animation-delay: -2.3s;
+    animation-duration: 8.6s;
+  }
+  .sl-2 {
+    animation-delay: -4.9s;
+    animation-duration: 6.8s;
+  }
+  .sl-3 {
+    animation-delay: -1.2s;
+    animation-duration: 9.2s;
+  }
+  @keyframes sl-breathe {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
     }
   }
-  .sl-halo {
-    opacity: 0.22;
-  }
-  /* A slow, uneven shimmer: five phases so neighbours never pulse together. */
-  .sl-bulb {
-    animation: sl-twinkle 4.2s ease-in-out infinite;
-  }
-  .sl-1 { animation-delay: -0.9s; animation-duration: 4.8s; }
-  .sl-2 { animation-delay: -2.1s; animation-duration: 3.9s; }
-  .sl-3 { animation-delay: -3s; animation-duration: 5.2s; }
-  .sl-4 { animation-delay: -1.6s; animation-duration: 4.5s; }
-  @keyframes sl-twinkle {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.55; }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .sl-bulb {
+    .sl-phase {
       animation: none !important;
       opacity: 1;
     }

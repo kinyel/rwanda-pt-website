@@ -1,23 +1,19 @@
 /*
- * Season styles shared across components: the on/off gate, the logo swap and
- * the phone menu's position while the greetings bar is open. Component-
- * specific looks live in each component in this folder.
+ * Season styles shared across components: the on/off gate, the logo swap,
+ * the header's height with the greetings bar in it and the room kept for
+ * the lights. Component-specific looks live in each component in this
+ * folder.
  *
- * Unlayered on purpose: these must beat the components and utilities layers
- * (a festive element with a `flex` or `grid` utility must still be hidden
- * when the season is off, and the drawer's `top-[...]` utility must yield).
+ * Unlayered on purpose: these must beat the base, components and utilities
+ * layers (a festive element with a `flex` or `grid` utility must still be
+ * hidden when the season is off, and --header-h here must win over the base
+ * layer's).
  */
 
 /* ---------- The gate. Without the attribute (season off, no JavaScript, a
    script error) every festive element is absent from layout and from the
    accessibility tree, and a lazy image inside one is never fetched. */
 html:not([data-season='christmas']) .season-only {
-  display: none !important;
-}
-
-/* The bar, once dismissed this season. Set before paint by SeasonHead, so a
-   dismissed bar never appears and nothing below it moves. */
-html[data-season-bar='closed'] .season-bar {
   display: none !important;
 }
 
@@ -91,13 +87,26 @@ html[data-logo-check] .season-logo > img {
   opacity: 0.6;
 }
 
-/* ---------- The phone menu while the greetings bar is open.
-   The header is sticky, so with the bar above it the header starts lower than
-   the top of the screen until the bar has scrolled away. The drawer is fixed
-   to the screen at the header's usual height, so it would open behind the
-   header. SeasonBar's script measures how much lower the header is at the
-   moment the menu opens (--season-offset) and the drawer starts there. */
-html[data-season='christmas']:not([data-season-bar='closed']) .nav-drawer {
-  top: calc(var(--header-h) + var(--season-offset, 0px));
-  height: calc(100dvh - var(--header-h) - var(--season-offset, 0px));
+/* ---------- The header with the greetings bar in it.
+   The bar is the first thing in the sticky header (Header.astro), above the
+   Live Tracking strip, so it stays with the menu all the way down the page
+   and hides and returns with it. Its height follows its text, which wraps
+   differently at every width: SeasonBar measures it into --season-h before
+   the page paints, and again whenever it changes. Adding it to --header-h
+   moves everything that clears the header (the heroes, the phone drawer,
+   anchor jumps, the lights) without touching any of them. The header's own
+   script measures the header itself, so its light/dark switch clears the
+   bar too. With the season off the bar is not shown and --header-h is the
+   strip and the bar as usual. */
+html[data-season='christmas'] {
+  --header-h: calc(var(--header-strip-h) + var(--header-bar-h) + var(--season-h, 0px));
+}
+
+/* ---------- Room for the Christmas lights.
+   SeasonLights hangs its string just under the header: the cable and the
+   bulbs reach about 46px down, their glow fades out by 84px. Content placed
+   under the string (the hero's first line) adds this much above itself, so
+   nothing ever touches a bulb, at any size. 0 when the season is off. */
+html[data-season='christmas'] {
+  --season-lights-clear: 3.5rem;
 }

@@ -270,6 +270,23 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
             </Button>
           </div>
         </div>
+        <!-- Christmas season only. The greetings bar sits in the header and
+             the hero keeps room for the lights, so on a short screen this
+             copy can be taller than the pinned stage has room for, and its
+             buttons would be cut off. Then the hero is shown without the
+             scroll story, as with reduced motion, so nothing is clipped.
+             Decided as soon as the copy is parsed, before it paints; the
+             main script re-checks on resize. Off season it does nothing. -->
+        <script is:inline>
+          (function (s) {
+            var root = s.closest('.hero-story');
+            if (!document.documentElement.hasAttribute('data-season') || !root.hasAttribute('data-journey-live')) return;
+            var f = root.querySelector('.hs-frame');
+            var cs = getComputedStyle(f);
+            if (s.previousElementSibling.offsetHeight > f.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) + 1)
+              root.removeAttribute('data-journey-live');
+          })(document.currentScript);
+        </script>
 
         <div class="hs-visual hs-visual-map" aria-hidden="true">
           <div class="hs-cam">
@@ -682,8 +699,10 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
   .hs-steps-wrap {
     display: none;
   }
+  /* Clear of the header and, in the Christmas season, of the string of
+     lights under it (--season-lights-clear, season.css; 0 off season). */
   .hs-scene[data-scene='0'] {
-    padding-top: calc(var(--header-h) + 3rem);
+    padding-top: calc(var(--header-h) + max(3rem, var(--season-lights-clear, 0px)));
   }
   .hs-scene + .hs-scene {
     border-top: 1px solid rgb(255 255 255 / 0.06);
@@ -1635,10 +1654,13 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
     overflow: clip;
     opacity: calc(1 - var(--end));
   }
+  /* Clear of the header and, in the Christmas season, of the string of
+     lights under it (--season-lights-clear, season.css; 0 off season), so
+     the first line never touches a bulb. */
   .hero-story[data-journey-live] .hs-frame {
     display: grid;
     height: 100%;
-    padding-top: var(--header-h);
+    padding-top: calc(var(--header-h) + var(--season-lights-clear, 0px));
     padding-bottom: 4.5rem;
   }
   .hero-story[data-journey-live] .hs-layer {
@@ -1880,7 +1902,7 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
   /* -------------------------- UPRIGHT ---------------------------------- */
   @media (width < 64rem) and (orientation: portrait) {
     .hero-story[data-journey-live] .hs-frame {
-      padding-top: var(--header-h);
+      padding-top: calc(var(--header-h) + var(--season-lights-clear, 0px));
       padding-bottom: 0;
     }
     .hero-story[data-journey-live] .hs-layer {
@@ -2041,7 +2063,7 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       height: 72svh;
     }
     .hero-story[data-journey-live] .hs-frame {
-      padding-top: var(--header-h);
+      padding-top: calc(var(--header-h) + var(--season-lights-clear, 0px));
       padding-bottom: 1.5rem;
     }
     .hero-story[data-journey-live] .hs-layer {
@@ -2309,8 +2331,29 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       window.scrollTo({ top: top + target * (root.offsetHeight - window.innerHeight), behavior: 'instant' });
     };
 
+    /* Christmas season: the greetings bar sits in the header and the hero
+       keeps room for the lights (--season-lights-clear), so on a short
+       screen the first scene's copy can be taller than the pinned stage,
+       and its buttons would be clipped. Then the hero runs without the
+       scroll story, as with reduced motion. Checked by laying the stage
+       out pinned and measuring, in one synchronous step, so nothing
+       flashes. Off season it is always true, and nothing changes. */
+    const seasonOn = document.documentElement.hasAttribute('data-season');
+    const stage = root.querySelector<HTMLElement>('.hs-frame');
+    const firstCopy = root.querySelector<HTMLElement>('.hs-scene[data-scene="0"] .hs-copy');
+    const fits = () => {
+      if (!seasonOn || !stage || !firstCopy) return true;
+      const was = root.hasAttribute('data-journey-live');
+      root.setAttribute('data-journey-live', '');
+      const cs = getComputedStyle(stage);
+      const space = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const ok = firstCopy.offsetHeight <= space + 1;
+      root.toggleAttribute('data-journey-live', was);
+      return ok;
+    };
+
     const apply = () => {
-      live = !still.matches && room.matches;
+      live = !still.matches && room.matches && fits();
       root.toggleAttribute('data-journey-live', live);
       if (live) {
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -2339,6 +2382,26 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
     still.addEventListener('change', apply);
     room.addEventListener('change', apply);
     apply();
+    /* In season the answer can change with the window's height, and once
+       the fonts have arrived (the bar's text may wrap differently). */
+    if (seasonOn) {
+      const recheck = () => {
+        if (!still.matches && room.matches && fits() !== live) apply();
+      };
+      let queued = 0;
+      window.addEventListener(
+        'resize',
+        () => {
+          if (queued) return;
+          queued = requestAnimationFrame(() => {
+            queued = 0;
+            recheck();
+          });
+        },
+        { passive: true },
+      );
+      document.fonts?.ready.then(recheck);
+    }
 
     /* The infographic, full size: the thumbnail's own picture, asked for at
        the size it will now be shown. */

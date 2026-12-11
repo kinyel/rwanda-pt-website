@@ -294,10 +294,10 @@ version, with Rwanda's dates, number (+250 793 017 263) and copy.
 
 | Where | What |
 | --- | --- |
-| Every page, above the header | A dismissible greetings bar with a Call PrimeCARE button. The message follows the date: 5 to 24 December, 25 December, 26 to 31 December, 1 January. Phones show a shorter cut of the same message, so the homepage's main button stays on the first screen at 360x740. A dismissal is remembered until next season. |
+| Every page, top of the header | A greetings bar with one message all season, centred, in the sticky header above the Live Tracking strip, so it stays with the menu (it hides and returns with the header). It cannot be closed and has no button. The opening greeting, up to its "!", is in gold, the rest white; a satin sheen glides across the red behind the text every 4.5 seconds and the stars twinkle (still under reduced motion). Its height is measured into `--season-h` and added to `--header-h`, so the heroes, the phone menu, anchor jumps and the header's light/dark switch all clear it. |
 | Header and footer | The Santa-hat logo, laid exactly over the default: white wordmark on dark surfaces (dark header, footer; the white plate goes clear), black wordmark on light ones, crossfading as the header changes. Alt text unchanged. |
-| Homepage hero | A "Season’s greetings · On duty 24/7 all holiday" label above the H1 (outside it) and a string of lights under the header. H1, title, description and structured data unchanged. |
-| Homepage, after the stats | "While you celebrate, we keep watch": four tips using existing features, Call PrimeCARE, and a link to the festive guide. Hidden, with its link, outside the season. |
+| Homepage hero | A "Season’s greetings · On duty 24/7 all holiday" line in glass above the H1 (outside it) and a string of C7 lights under the header that breathe slowly. The hero keeps `--season-lights-clear` (3.5rem in season, 0 off) above its copy, so the line never touches a bulb. H1, title, description and structured data unchanged. |
+| Homepage, after the stats | "While you celebrate, we keep watch" on a dark ink ground: three stacks of floating 3D plates under the intro, Call PrimeCARE, a link to the festive guide, and four tips using existing features in glass cards. Hidden, with its link, outside the season. |
 
 **Live all year:** the article *How to Keep Your Vehicle and Fleet Safe This Festive
 Season in Rwanda* at `/festive-season-vehicle-and-fleet-safety-in-rwanda/` and
@@ -331,7 +331,7 @@ then refit with `?logo-check` if the artwork's proportions changed.
 **Files.** New: `src/config/season.ts`, `src/components/season/` (SeasonHead,
 SeasonBar, SeasonKicker, SeasonLights, FestiveSection, season.css, logos.ts),
 `src/assets/christmas/`, `scripts/make-christmas-logos.mjs`, and the two article
-files. Hooks: `BaseLayout.astro` (head switch, bar), `Logo.astro` (overlays),
+files. Hooks: `BaseLayout.astro` (head switch), `Header.astro` (bar), `Logo.astro` (overlays),
 `Footer.astro` (`season-plate` on the logo link), `HeroStory.astro` (label, lights),
 `HomePage.astro` (section). Also: an optional `seoTitle` for articles
 (`content.config.ts`, `ArticlePage.astro`; unchanged for every article without
@@ -339,12 +339,30 @@ one), a related-links rule for the guide (`article-related.ts`), `check:content`
 now scans `src/config`, and `i18n:status` lists every season string and the
 article side by side in `docs/translation-checklist.md`.
 
+**Short screens in season.** The bar in the header, the room kept for the lights and
+the greeting line together take about 180px of the first screen. Where the hero's
+first scene no longer fits its pinned stage (most laptop windows under about 800px
+tall, and phones held sideways), the hero shows without the scroll story, as it does
+under reduced motion, so its buttons are never cut off; they sit a short scroll
+down. The check measures the stage before it paints (`HeroStory.astro`) and again on
+resize. Off season nothing changes.
+
 **Known limits.**
 
 - The Kinyarwanda is a draft awaiting a native speaker, as with the rest of the site.
-- In Kinyarwanda on short desktop screens (1024x768, 1280x800) the hero's main button
-  sits just below the first screen while the bar is open; the Kinyarwanda hero copy
-  is longer. English and all phones are fine.
+- Space between the lowest bulb and the hero's greeting line, measured 11 December
+  2026: 35px on a phone (375x812), 33px at 360x740, 19px on a phone held sideways
+  (812x375), 41px on a tablet (768x1024), 86px on a desktop (1440x900), 11px on a
+  short desktop window (1280x620, and 1366x657). It never touches; raising
+  `--season-lights-clear` in `season.css` adds space everywhere.
+
+**Glass (December 2026, all year, ported from the Nigeria site).** One finish for every
+see-through button and box: `--glass-*` tokens and the `glass` / `glass-light` classes
+in `global.css`. Used on the Live Tracking button (with a hairline under the strip),
+the footer's social icons, the page heroes' chips, the careers "hiring now" pill, the
+hero's greeting line and the festive section. Blur only on the Live Tracking button
+and the greeting line, never over moving content. The dark secondary button
+(`btn-secondaryOnDark`) is an opaque plate, not see-through, so it is unchanged.
 
 **Fixed alongside (December 2026), in `src/components/MainNav.tsx`; this happened with
 or without the season:**

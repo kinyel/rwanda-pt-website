@@ -1,21 +1,29 @@
 ---
 /**
- * The season's greetings bar, above the header. Its message changes with
- * the date (config/season.ts, greetings), and phones get a shorter cut of
- * the same message so the hero's main button stays on the first screen.
+ * The season's greetings bar: the first thing in the sticky header, above
+ * the Live Tracking strip, so it stays with the menu all the way down the
+ * page (it hides and returns with the header). One message, centred, all
+ * season, with no close button and no button of its own (December 2026,
+ * ported from the Nigeria site). The wording is in config/season.ts (bar).
  *
- * In the HTML all year and hidden unless the season is on (season.css). It
- * sits in the normal flow, so it scrolls away with the page; the header is
- * sticky, so it starts under the bar and pins to the top once the bar has
- * gone, with no script.
+ * In the HTML all year and hidden unless the season is on (season.css).
  *
- * Dismissal is remembered for this season only, under the key in
- * config/season.ts plus the season's start year, and read in <head> before
- * paint, so a dismissed bar never flashes back. Storage can be blocked
- * (private modes, strict settings): then the bar closes for this page view.
+ * Its height follows the text, which wraps differently at every width. The
+ * script below measures it into --season-h on <html> as soon as the bar is
+ * parsed, before the first paint, and again whenever it changes (a font
+ * arriving, a rotated phone). season.css adds --season-h to --header-h, so
+ * everything that clears the header moves with it.
+ *
+ * The look: the letters stay solid and still. The opening greeting, up to
+ * its "!", is in festive gold, the rest white, both with a faint shadow. A
+ * soft band of light glides across the red ribbon behind the text every 4.5
+ * seconds, like light on satin, and the stars twinkle as it passes. Both
+ * move by transform and opacity only, stop while the header is away, and
+ * keep still under reduced motion. White and the gold stay over 4.5:1 on
+ * the lightest red, even under the band.
  */
+import { seasonCopy } from '../../config/season';
 import { company } from '../../data/company';
-import { season, seasonCopy, type SeasonPhase } from '../../config/season';
 import type { Locale } from '../../i18n';
 
 interface Props {
@@ -23,84 +31,60 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const copy = seasonCopy(locale, company.phone.display);
-const key = season.dismissKeyPrefix;
-/* All the messages are in the HTML; the phase SeasonHead sets before paint
-   shows one, so the text never swaps on screen. */
-const phases = Object.keys(copy.greetings) as SeasonPhase[];
+const { bar } = seasonCopy(locale, company.phone.display);
+
+/* The greeting, up to and including the first "!", is set in gold. Without
+   a "!" the whole message is white. */
+const m = bar.message.match(/^(.+?!)\s+(.*)$/s);
+const lead = m ? m[1] : '';
+const rest = m ? m[2] : bar.message;
 ---
 
-<div class="season-bar season-only" data-season-bar role="region" aria-label={copy.bar.label}>
+<div class="season-bar season-only" role="region" aria-label={bar.label}>
   <div class="sb-inner container-prime">
     <svg class="sb-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M12 2.5l2.35 6.15 6.15 2.35-6.15 2.35L12 19.5l-2.35-6.15L3.5 11l6.15-2.35z" fill="currentColor"></path>
     </svg>
-    {/* On phones the button runs on at the end of the text, where it fits on
-        the last line; from 768px it sits in its own column on the right. */}
-    <div class="sb-copy">
-      <p class="sb-text">
-        {
-          phases.map((phase) => (
-            <>
-              <span class="sb-greet sb-full" data-phase={phase}>{copy.greetings[phase]}</span>
-              <span class="sb-greet sb-short" data-phase={phase}>{copy.greetingsShort[phase]}</span>
-            </>
-          ))
-        }
-      </p>{' '}
-      <a class="sb-cta" href={`tel:${company.phone.e164}`} aria-label={copy.bar.ctaLabel}>{copy.bar.cta}</a>
-    </div>
-    <button type="button" class="sb-close" aria-label={copy.bar.close} data-season-bar-close>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M6 6l12 12M18 6L6 18"></path>
-      </svg>
-    </button>
+    <p class="sb-text">{lead && <><span class="sb-lead">{lead}</span>{' '}</>}{rest}</p>
+    <svg class="sb-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 2.5l2.35 6.15 6.15 2.35-6.15 2.35L12 19.5l-2.35-6.15L3.5 11l6.15-2.35z" fill="currentColor"></path>
+    </svg>
   </div>
 </div>
 
-<script is:inline define:vars={{ key }}>
+<script is:inline>
   (function () {
     var html = document.documentElement;
     if (!html.hasAttribute('data-season')) return;
-    var bar = document.querySelector('[data-season-bar]');
+    var bar = document.querySelector('.season-bar');
     if (!bar) return;
-
-    bar.querySelector('[data-season-bar-close]').addEventListener('click', function () {
-      html.setAttribute('data-season-bar', 'closed');
-      try {
-        localStorage.setItem(key + html.getAttribute('data-season-year'), '1');
-      } catch (e) {}
-      /* The button has gone: keep keyboard users at the top of the page. */
-      var next = document.querySelector('.site-header-logo');
-      if (next) next.focus();
-    });
-
-    /* While part of the bar is on screen the header sits lower than its
-       usual top: hand that offset to the phone menu as it opens. The menu
-       marks the header `data-solid` whenever it opens. The header comes after
-       this script in the page, so wait for it. */
-    function watchHeader() {
-      var header = document.querySelector('[data-site-header]');
-      if (!header || !('MutationObserver' in window)) return;
-      new MutationObserver(function () {
-        var top = Math.max(0, header.getBoundingClientRect().top);
-        html.style.setProperty('--season-offset', top + 'px');
-      }).observe(header, { attributes: true, attributeFilter: ['data-solid'] });
+    function measure() {
+      html.style.setProperty('--season-h', bar.getBoundingClientRect().height + 'px');
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchHeader);
-    else watchHeader();
+    measure();
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(bar);
+    else window.addEventListener('resize', measure);
   })();
 </script>
 
 <style>
-  /* Deep red from the Christmas logo's hat, white type: 8:1 and better. */
+  /* Deep red from the Christmas logo's hat, lit in the middle like velvet
+     under a spotlight and falling away to near black at both ends, with a
+     deeper shade along the foot. The middle, behind the text, keeps the
+     lightest red (#a3151b), so the text's contrast is checked there, with
+     and without the band of light over it. */
   .season-bar {
     position: relative;
-    z-index: 51;
-    background: linear-gradient(90deg, #7e0f14 0%, #a3151b 50%, #7e0f14 100%);
+    z-index: 1;
+    overflow: hidden;
+    background:
+      radial-gradient(70% 160% at 50% 0%, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0.28) 100%),
+      linear-gradient(180deg, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.22) 100%),
+      linear-gradient(90deg, #0d0203 0%, #4a080c 16%, #8c1117 34%, #a3151b 50%, #8c1117 66%, #4a080c 84%, #0d0203 100%);
     color: #fff;
   }
-  /* A hairline of brand orange along the foot, where the bar meets the header. */
+  /* A hairline of brand orange along the foot, where the bar meets the
+     Live Tracking strip. */
   .season-bar::after {
     content: '';
     position: absolute;
@@ -116,132 +100,118 @@ const phases = Object.keys(copy.greetings) as SeasonPhase[];
     );
     opacity: 0.85;
   }
+  /* The sheen: a soft diagonal band of light, parked off the left edge,
+     gliding across to the right and resting off the right edge until the
+     next pass. Behind the text (sb-inner sits above it). */
+  .season-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 45%;
+    background: linear-gradient(
+      100deg,
+      rgb(255 255 255 / 0) 0%,
+      rgb(255 244 224 / 0.07) 35%,
+      rgb(255 244 224 / 0.14) 50%,
+      rgb(255 244 224 / 0.07) 65%,
+      rgb(255 255 255 / 0) 100%
+    );
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
   .sb-inner {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'mark text close';
-    align-items: center;
-    column-gap: 0.625rem;
-    padding-block: 0.5rem 0.625rem;
-  }
-  /* The block's own size and leading, so the line boxes follow the bar's
-     text rather than the body's larger strut. */
-  .sb-copy {
-    grid-area: text;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-  .sb-mark {
-    grid-area: mark;
-    align-self: start;
-    width: 0.875rem;
-    height: 0.875rem;
-    margin-top: 0.2rem;
-    color: var(--color-amber-400);
-  }
-  .sb-text {
-    display: inline;
-    margin: 0;
-  }
-  /* One greeting shows: the day's (set before paint), full or short. */
-  .sb-greet {
-    display: none;
-  }
-  :global(html[data-season-phase='before']) .sb-short[data-phase='before'],
-  :global(html[data-season-phase='christmas']) .sb-short[data-phase='christmas'],
-  :global(html[data-season-phase='between']) .sb-short[data-phase='between'],
-  :global(html[data-season-phase='newYear']) .sb-short[data-phase='newYear'] {
-    display: inline;
-  }
-  .sb-cta {
-    display: inline-flex;
-    vertical-align: middle;
-    align-items: center;
-    min-height: 1.75rem;
-    margin-block: 0.125rem;
-    padding: 0.25rem 0.75rem;
-    border-radius: var(--radius-btn);
-    background: #fff;
-    color: #8e1218;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    line-height: 1;
-    white-space: nowrap;
-    text-decoration: none;
-    transition:
-      background-color var(--duration-fast, 160ms) ease,
-      color var(--duration-fast, 160ms) ease;
-  }
-  .sb-cta:hover {
-    background: var(--color-ink-950);
-    color: #fff;
-  }
-  .sb-close {
-    grid-area: close;
-    align-self: start;
-    display: inline-flex;
-    width: 2.25rem;
-    height: 2.25rem;
-    margin: -0.375rem -0.5rem 0 0;
+    position: relative;
+    display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 999px;
+    gap: 0.5rem;
+    padding-block: 0.4375rem 0.5625rem;
+    text-align: center;
+  }
+  .sb-text {
+    min-width: 0;
+    margin: 0;
     color: #fff;
-    transition: background-color var(--duration-fast, 160ms) ease;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+    text-shadow: 0 1px 2px rgb(50 0 4 / 0.45);
   }
-  .sb-close svg {
-    width: 1.125rem;
-    height: 1.125rem;
+  .sb-lead {
+    color: #ffe09c;
+    font-weight: 700;
   }
-  .sb-close:hover {
-    background: rgb(255 255 255 / 0.14);
-  }
-  .sb-cta:focus-visible,
-  .sb-close:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
+  .sb-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: none;
+    color: #ffe09c;
   }
 
-  @media (width >= 48rem) {
-    .sb-inner {
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
-      grid-template-areas: 'mark text cta close';
-      column-gap: 0.875rem;
-      padding-block: 0.5rem;
+  @media (prefers-reduced-motion: no-preference) {
+    .season-bar::before {
+      animation: sb-sheen 4.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
     }
-    .sb-copy {
-      display: contents;
+    .sb-mark {
+      animation: sb-twinkle 4.5s ease-in-out infinite;
+    }
+    /* Still while the header is away (scrolled off on the way down). */
+    :global(.site-header[data-hidden]) .season-bar::before,
+    :global(.site-header[data-hidden]) .sb-mark {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes sb-sheen {
+    0% {
+      transform: translateX(-110%);
+    }
+    55%,
+    100% {
+      transform: translateX(240%);
+    }
+  }
+  @keyframes sb-twinkle {
+    0%,
+    55%,
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 0.8;
+    }
+    25% {
+      transform: scale(1.25) rotate(45deg);
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 30rem) {
+    .sb-text {
+      font-size: 0.875rem;
+    }
+  }
+  @media (min-width: 48rem) {
+    .sb-inner {
+      gap: 0.875rem;
+      padding-block: 0.5rem 0.625rem;
     }
     .sb-text {
-      grid-area: text;
-      display: block;
-      font-size: 0.875rem;
-      line-height: 1.45;
-      text-wrap: pretty;
+      font-size: 0.9375rem;
     }
-    :global(html[data-season-phase]) .sb-greet.sb-short {
-      display: none;
+    .sb-mark {
+      width: 0.875rem;
+      height: 0.875rem;
     }
-    :global(html[data-season-phase='before']) .sb-full[data-phase='before'],
-    :global(html[data-season-phase='christmas']) .sb-full[data-phase='christmas'],
-    :global(html[data-season-phase='between']) .sb-full[data-phase='between'],
-    :global(html[data-season-phase='newYear']) .sb-full[data-phase='newYear'] {
-      display: inline;
+  }
+  @media (min-width: 64rem) {
+    .sb-text {
+      font-size: 1rem;
     }
-    .sb-cta {
-      grid-area: cta;
-      min-height: 2rem;
-      margin-block: 0;
-      padding-inline: 0.875rem;
-      font-size: 0.875rem;
-    }
-    .sb-mark,
-    .sb-close {
-      align-self: center;
-      margin-top: 0;
-    }
-    .sb-close {
-      margin-block: -0.25rem;
+    .sb-mark {
+      width: 1rem;
+      height: 1rem;
     }
   }
 </style>
