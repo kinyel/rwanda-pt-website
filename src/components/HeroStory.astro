@@ -31,7 +31,8 @@
  * reads to start one screen early underneath it. So the stage still fades
  * to black over its last stretch: the helix fades up from that black.
  *
- * WITHOUT THE SCROLL (no JavaScript, reduced motion, or a phone on its side)
+ * WITHOUT THE SCROLL (no JavaScript, reduced motion, or a window too short
+ * to hold a stage at all, under 18rem tall)
  * the three scenes are three ordinary blocks one after another, each object
  * shown in its finished state: roads drawn, drop flagged, unit open and lit.
  * Every word is in the page either way, in reading order, and the h1 is the
@@ -229,8 +230,78 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
        The same two conditions the main script checks. -->
   <script is:inline>
     (function (s) {
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(width >= 64rem), (height >= 34rem), (orientation: landscape) and (height >= 18rem)').matches)
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(height >= 18rem)').matches)
         s.setAttribute('data-journey-live', '');
+
+      /* FITS SCENES TO THE STAGE (see EVERY SCREEN GETS THE STORY in the
+         styles). Defined here, on the section, so the first scene can be
+         fitted the moment it is parsed (the script beside it) and the main
+         script can fit all three later with the very same sums.
+
+         For each scene, while its words are taller than the room they
+         have: first the display heading gives way (`--fit-h`, down to
+         0.72 of its size), because it is the biggest thing in the column
+         and still the boldest at that size; then the whole column is
+         drawn smaller (`--fit`), never with its main text under 12px; and
+         whatever is still left over is added to the stage's height
+         (`--hs-extra`), as far as the band over the words allows, past
+         which the words go down to 11px. Upright on a phone or a tablet
+         the words share the stage with the object below them, so they
+         aim for 64% of it, and the first scene must also fit the screen
+         under the header; there the stage never grows, the object's row
+         gives way instead. Every measurement is of the stage laid out
+         pinned, in one synchronous pass, so nothing flashes. */
+      s.__fitStage = function (scenes) {
+        var f = s.querySelector('.hs-frame');
+        var pin = s.querySelector('.hs-pin');
+        if (!f || !pin) return;
+        var cs = getComputedStyle(f);
+        var top = parseFloat(cs.paddingTop);
+        var upright = matchMedia('(width < 64rem) and (orientation: portrait)').matches;
+        var share = upright ? 0.64 : 1;
+        var all = (f.clientHeight - top - parseFloat(cs.paddingBottom)) * share;
+        /* Upright, the first scene is also on screen before the stage has
+           risen, so its words must fit between the header and the step
+           marker as well. */
+        var first = pin.clientHeight - top - parseFloat(cs.paddingBottom);
+        /* How much taller than the screen the stage may grow: no more than
+           the band over the words, less the menu tab's 2.5rem, or the top
+           line would go under it. Upright, the object row gives way
+           instead, so the stage never grows. */
+        var cap = upright ? 0 : Math.max(0, top - 40);
+        var short = 0;
+        var fit = function (scene, copy, prop, z, floor, room) {
+          var need = copy.getBoundingClientRect().height;
+          for (var k = 0; k < 4 && need > room + 1 && z > floor; k++) {
+            z = Math.max(floor, (z * room) / need);
+            scene.style.setProperty(prop, z.toFixed(3));
+            need = copy.getBoundingClientRect().height;
+          }
+          return z;
+        };
+        scenes.forEach(function (scene) {
+          var copy = scene.querySelector('.hs-copy');
+          if (!copy) return;
+          var room = upright && scene.getAttribute('data-scene') === '0' ? Math.min(all, first) : all;
+          var title = copy.querySelector('.hs-h1, .hs-title-main');
+          var main = copy.querySelector('.hs-lead, .hs-body, .hs-report-label');
+          var px = main ? parseFloat(getComputedStyle(main).fontSize) : 16;
+          var need = copy.getBoundingClientRect().height;
+          var zt = 1;
+          for (var k = 0; title && k < 4 && need > room + 1 && zt > 0.72; k++) {
+            var th = title.getBoundingClientRect().height;
+            zt = Math.max(0.72, (zt * (th - (need - room))) / th);
+            scene.style.setProperty('--fit-h', zt.toFixed(3));
+            need = copy.getBoundingClientRect().height;
+          }
+          var z = fit(scene, copy, '--fit', 1, Math.min(1, Math.max(0.76, 12 / px)), room);
+          /* Only where nothing else will do: down to 11px. */
+          if ((copy.getBoundingClientRect().height - room) / share > cap)
+            fit(scene, copy, '--fit', z, Math.min(1, Math.max(0.7, 11 / px)), room + cap * share);
+          short = Math.max(short, copy.getBoundingClientRect().height - room);
+        });
+        if (!upright && short > 1) s.style.setProperty('--hs-extra', Math.ceil(short) + 'px');
+      };
     })(document.currentScript.parentElement);
   </script>
   <!-- Christmas season only: a string of lights under the header. -->
@@ -270,21 +341,16 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
             </Button>
           </div>
         </div>
-        <!-- Christmas season only. The greetings bar sits in the header and
-             the hero keeps room for the lights, so on a short screen this
-             copy can be taller than the pinned stage has room for, and its
-             buttons would be cut off. Then the hero is shown without the
-             scroll story, as with reduced motion, so nothing is clipped.
-             Decided as soon as the copy is parsed, before it paints; the
-             main script re-checks on resize. Off season it does nothing. -->
+        <!-- Fits the first scene's words to the stage before they paint,
+             so a short screen, a long Kinyarwanda heading or the Christmas
+             greetings bar never cuts off its buttons. The only scene on
+             screen at load; the main script fits all three again later
+             with the same function (`__fitStage`, defined at the top of
+             the section), so this lands on the same numbers. -->
         <script is:inline>
           (function (s) {
             var root = s.closest('.hero-story');
-            if (!document.documentElement.hasAttribute('data-season') || !root.hasAttribute('data-journey-live')) return;
-            var f = root.querySelector('.hs-frame');
-            var cs = getComputedStyle(f);
-            if (s.previousElementSibling.offsetHeight > f.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) + 1)
-              root.removeAttribute('data-journey-live');
+            if (root.hasAttribute('data-journey-live') && root.__fitStage) root.__fitStage([s.parentElement]);
           })(document.currentScript);
         </script>
 
@@ -1629,6 +1695,21 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
   /* =====================================================================
      LIVE: one pinned stage, the scenes played in place.
      ===================================================================== */
+  /* EVERY SCREEN GETS THE STORY. Two measured numbers make a scene fit its
+     stage, whatever the screen, the language or the season (see
+     `__fitStage` in the inline script at the top of the section):
+       --fit-h     on each scene: its display heading a little smaller,
+                   first, down to 0.72 of its size;
+       --fit       on each scene: its words drawn a little smaller (CSS
+                   zoom, so text stays sharp and wraps afresh), down to a
+                   floor that stays comfortable to read;
+       --hs-extra  on the section: where even that is not enough (a phone
+                   on its side in the Christmas season, or a page zoomed
+                   to 200%), the stage is made taller than the screen by
+                   the difference. It scrolls up into place, pins with its
+                   foot on the screen's foot, and plays as usual, and the
+                   section grows by the same amount so the story keeps its
+                   full length. 0 almost everywhere. */
   .hero-story[data-journey-live] {
     /* The opening frame, before the script has written anything. */
     --tilt: 48deg;
@@ -1636,7 +1717,14 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
     --trip: 0;
     --car: 0;
     --end: clamp(0, (var(--p, 0) - 0.93) * 16.5, 1);
-    height: 440svh;
+    height: calc(440svh + var(--hs-extra, 0px));
+  }
+  .hero-story[data-journey-live] .hs-copy {
+    zoom: var(--fit, 1);
+  }
+  .hero-story[data-journey-live] .hs-h1,
+  .hero-story[data-journey-live] .hs-title-main {
+    zoom: var(--fit-h, 1);
   }
   .hero-story[data-journey-live] .hs-scene {
     --in: 0;
@@ -1649,8 +1737,8 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
   }
   .hero-story[data-journey-live] .hs-pin {
     position: sticky;
-    top: 0;
-    height: 100svh;
+    top: calc(-1 * var(--hs-extra, 0px));
+    height: calc(100svh + var(--hs-extra, 0px));
     overflow: clip;
     opacity: calc(1 - var(--end));
   }
@@ -1658,10 +1746,11 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
      lights under it (--season-lights-clear, season.css; 0 off season), so
      the first line never touches a bulb. */
   .hero-story[data-journey-live] .hs-frame {
+    --hs-pad-b: 4.5rem;
     display: grid;
     height: 100%;
     padding-top: calc(var(--header-h) + var(--season-lights-clear, 0px));
-    padding-bottom: 4.5rem;
+    padding-bottom: var(--hs-pad-b);
   }
   .hero-story[data-journey-live] .hs-layer {
     grid-area: 1 / 1;
@@ -1721,6 +1810,32 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
   }
   .hero-story[data-journey-live] .hs-visual-map {
     animation: arrive-plain 1200ms var(--ease-out) 240ms both;
+  }
+
+  /* THE STAGE TAKES BACK THE HEADER'S ROOM. The stage keeps the header's
+     height (and, in season, the lights') clear at its top, because at the
+     top of the page both are there. But the header slides away as soon as
+     the reader scrolls down, and the lights scroll off with the page, so
+     for most of the story that band is empty ground above words and an
+     object centred lower than the screen's middle. On a short screen held
+     sideways (a phone on its side, a laptop under 800px tall) that band is
+     a quarter to almost half of the screen, so there the stage lifts by
+     half of it while the header is away, which centres the scene on the
+     screen, and settles back as the header returns, on the header's own
+     timing. A transform, so nothing is laid out again. Where the stage was
+     made taller than the screen (--hs-extra) it already stands that much
+     higher, so it lifts that much less, and never so far that the words
+     reach the menu tab (2.5rem) that stands in for the header. */
+  @media (orientation: landscape) and (max-height: 50rem) {
+    .hero-story[data-journey-live] .hs-frame {
+      --hs-top: calc(var(--header-h) + var(--season-lights-clear, 0px) - var(--hs-extra, 0px));
+      transition: transform 320ms var(--ease-out);
+    }
+    :global(html:has(.site-header[data-hidden])) .hero-story[data-journey-live] .hs-frame {
+      transform: translateY(
+        calc(-1 * max(0px, min((var(--hs-top) - var(--hs-pad-b, 4.5rem)) / 2, var(--hs-top) - 2.5rem)))
+      );
+    }
   }
 
   /* A short laptop screen: the tracking scene's list a step tighter, so its
@@ -1901,9 +2016,29 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
 
   /* -------------------------- UPRIGHT ---------------------------------- */
   @media (width < 64rem) and (orientation: portrait) {
+    /* THE STAGE RISES INTO THE HEADER'S ROOM. Upright, the words stand at
+       the top of the stage and the object fills everything under them, so
+       the band kept clear for the header (and, in season, the lights) is
+       a fifth to two fifths of a phone's screen that the story never uses
+       once the header has slid away. So the stage is laid out that much
+       taller than the screen, less the 2.5rem the menu tab needs, and
+       rises by it while the header is away, on the header's own timing:
+       the object gets the whole screen under the words. At the top of the
+       page, and whenever the header comes back, it settles to where it
+       was, words clear of the header and the object running on below the
+       screen's edge. A transform, so nothing is laid out again. */
+    .hero-story {
+      --hs-rise: max(0px, var(--header-h) + var(--season-lights-clear, 0px) - 2.5rem);
+    }
     .hero-story[data-journey-live] .hs-frame {
+      height: calc(100% + var(--hs-rise));
       padding-top: calc(var(--header-h) + var(--season-lights-clear, 0px));
-      padding-bottom: 0;
+      /* The object stops short of the step marker at the foot. */
+      padding-bottom: 3.25rem;
+      transition: transform 320ms var(--ease-out);
+    }
+    :global(html:has(.site-header[data-hidden])) .hero-story[data-journey-live] .hs-frame {
+      transform: translateY(calc(-1 * var(--hs-rise)));
     }
     .hero-story[data-journey-live] .hs-layer {
       grid-template-columns: minmax(0, 1fr);
@@ -1917,12 +2052,13 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       padding-top: clamp(0.75rem, 3svh, 2rem);
     }
     /* The words sit on a fade of the ground, so the object can rise up
-       behind them and they still read. */
+       behind them and they still read. Out to the screen's edges whatever
+       the scene's --fit (a zoomed box measures its insets zoomed). */
     .hero-story[data-journey-live] .hs-copy::before {
       content: '';
       position: absolute;
       z-index: -1;
-      inset: -1rem calc(-1 * var(--gutter)) -3rem;
+      inset: -1rem calc(-1 * var(--gutter) / var(--fit, 1)) -3rem;
       background: linear-gradient(to bottom, var(--ink) 0, rgb(4 5 8 / 0.94) 55%, rgb(4 5 8 / 0));
       pointer-events: none;
     }
@@ -1946,8 +2082,17 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
     }
     .hero-story[data-journey-live] .hs-visual-tank .hs-world {
       --k: 1.08;
-      top: 74%;
+      top: 78%;
       left: 58%;
+    }
+    /* The tank stands under the words rather than rising behind them,
+       because its readout stands over it, and where the stage is short (a
+       small phone) it is sized by the height left, so the readout clears
+       the thumbnail line above it. On a taller phone the width decides,
+       as before. */
+    .hero-story[data-journey-live] .hs-visual-tank {
+      --u0: min(calc(100cqw / 560), calc(100cqh / 516), 0.95px);
+      margin-top: 0.5rem;
     }
     .hero-story[data-journey-live] .hs-visual-unit .hs-world {
       --k: 0.9;
@@ -1958,51 +2103,57 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       bottom: 1rem;
     }
 
-    /* The fuel infographic, as a small picture-in-picture card lying over
-       the corner of the tank's stage rather than a line under the buttons. */
+    /* The fuel infographic: the thumbnail and its line under the buttons,
+       as on a desktop, rather than a card over the tank's stage, where on
+       a phone it covered the tank and its readout. */
     .hero-story[data-journey-live] .hs-figure {
-      position: absolute;
-      top: calc(100% + 1.75rem);
-      left: 0;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.45rem;
-      width: 8.75rem;
-      margin: 0;
-      padding: 0.5rem;
-      border: 1px solid rgb(255 255 255 / 0.1);
-      border-radius: 0.75rem;
-      background: rgb(8 9 12 / 0.82);
-      backdrop-filter: blur(6px);
+      gap: 0.75rem;
+      margin-top: 0.9rem;
     }
     .hero-story[data-journey-live] .hs-figure :global(.hs-figure-img) {
-      width: 100%;
+      width: 4rem;
     }
     .hero-story[data-journey-live] .hs-figure-open {
       font-size: 0.6875rem;
       letter-spacing: 0.03em;
       line-height: 1.3;
     }
-    .hero-story[data-journey-live] .hs-figure-open svg {
+
+    /* The vehicle's position chip hangs just under the vehicle rather
+       than standing on a stem over it: upright, the map stands right under
+       the buttons, and a chip over the vehicle went up behind them. It is
+       kept inside the screen at either end of the map, which runs past
+       both edges here: the further the vehicle is to one side, the more
+       the chip leans to the other. */
+    .hero-story[data-journey-live] .hs-car-chip .hs-stem {
       display: none;
     }
+    .hero-story[data-journey-live] .hs-car-chip .hs-chip {
+      bottom: 0;
+      translate: calc(-50% - (var(--x, 0.5) - 0.5) * 130%) calc(100% + 18 * var(--u));
+    }
 
-    /* The tracking scene's two figures stand at the foot of its stage, on
-       the right, out of the unit's way. */
+    /* The tracking scene's two figures stay in the column, under the four
+       reports, where the unit (which fills the stage under the words)
+       cannot run into them. */
     .hero-story[data-journey-live] .hs-specs {
-      position: absolute;
-      right: 0;
-      bottom: calc(-1 * (100svh - var(--header-h)) + 100% + 3.25rem);
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0.6rem;
-      margin: 0;
-      text-align: right;
+      gap: 1.75rem;
+      margin-top: 0.85rem;
     }
   }
 
-  /* An upright tablet: the same layout with the type a size up. */
+  /* An upright tablet: the same layout with the type a size up, and the
+     objects a size up too. Capped at a phone's 0.95px they stood small in
+     the middle of a tall, wide stage, with a band of empty ground round
+     them; at up to 1.25px the map, the tank and the unit fill the stage
+     below the words the way they fill the desktop's right-hand column. */
   @media (40rem <= width < 64rem) and (orientation: portrait) {
+    .hero-story {
+      --u0: min(calc(100cqw / 560), calc(100cqh / 430), 1.25px);
+    }
+    .hero-story[data-journey-live] .hs-visual-tank {
+      --u0: min(calc(100cqw / 560), calc(100cqh / 516), 1.25px);
+    }
     .hs-lead,
     .hs-body {
       font-size: 1.0625rem;
@@ -2038,8 +2189,8 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
     .hs-report-line {
       font-size: 0.75rem;
     }
-    .hero-story[data-journey-live] .hs-specs {
-      display: none;
+    .hs-spec dd {
+      font-size: 1.15rem;
     }
     .hero-story[data-journey-live] .hs-visual-unit .hs-world {
       --k: 0.8;
@@ -2063,8 +2214,8 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       height: 72svh;
     }
     .hero-story[data-journey-live] .hs-frame {
+      --hs-pad-b: 1.5rem;
       padding-top: calc(var(--header-h) + var(--season-lights-clear, 0px));
-      padding-bottom: 1.5rem;
     }
     .hero-story[data-journey-live] .hs-layer {
       grid-template-rows: minmax(0, 1fr);
@@ -2081,8 +2232,13 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       height: 100%;
       max-height: none;
     }
+    /* The step marker stands under the object, in the right-hand
+       column, so the words have the whole height of theirs. */
     .hero-story[data-journey-live] .hs-steps-wrap {
       bottom: 0.5rem;
+    }
+    .hero-story[data-journey-live] .hs-steps {
+      margin-left: auto;
     }
 
     .hs-eyebrow {
@@ -2171,10 +2327,10 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
    * `--t` (how far through it the reader is). The vehicle's place on its
    * road and the readouts' digits are set in the same frame.
    *
-   * Runs only where the stage can pin: not under reduced motion, and not on
-   * a phone on its side, where a pinned stage would be taller than the
-   * screen. Anywhere else the section is three still blocks and this does
-   * nothing at all.
+   * Runs wherever the stage can pin, which is every phone, tablet and
+   * desktop either way up: not under reduced motion, and not in a window
+   * under 18rem tall. There the section is three still blocks and this
+   * does nothing at all.
    */
   const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
   const ease = (n: number) => n * n * (3 - 2 * n);
@@ -2188,7 +2344,7 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
        empty moment between them is a single beat, not a gap. */
     const FADE = 0.02;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const room = window.matchMedia('(width >= 64rem), (height >= 34rem), (orientation: landscape) and (height >= 18rem)');
+    const room = window.matchMedia('(height >= 18rem)');
 
     const scenes = [...root.querySelectorAll<HTMLElement>('[data-scene]')];
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
@@ -2331,30 +2487,25 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
       window.scrollTo({ top: top + target * (root.offsetHeight - window.innerHeight), behavior: 'instant' });
     };
 
-    /* Christmas season: the greetings bar sits in the header and the hero
-       keeps room for the lights (--season-lights-clear), so on a short
-       screen the first scene's copy can be taller than the pinned stage,
-       and its buttons would be clipped. Then the hero runs without the
-       scroll story, as with reduced motion. Checked by laying the stage
-       out pinned and measuring, in one synchronous step, so nothing
-       flashes. Off season it is always true, and nothing changes. */
-    const seasonOn = document.documentElement.hasAttribute('data-season');
+    /* EVERY SCREEN GETS THE STORY (see the styles). The sums live in
+       `__fitStage`, defined by the inline script at the top of the
+       section, so the first scene's fit before paint and this one can
+       never disagree. Everything is cleared first and measured afresh. */
     const stage = root.querySelector<HTMLElement>('.hs-frame');
-    const firstCopy = root.querySelector<HTMLElement>('.hs-scene[data-scene="0"] .hs-copy');
-    const fits = () => {
-      if (!seasonOn || !stage || !firstCopy) return true;
-      const was = root.hasAttribute('data-journey-live');
-      root.setAttribute('data-journey-live', '');
-      const cs = getComputedStyle(stage);
-      const space = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      const ok = firstCopy.offsetHeight <= space + 1;
-      root.toggleAttribute('data-journey-live', was);
-      return ok;
+    const fitStage = () => {
+      root.style.removeProperty('--hs-extra');
+      for (const scene of scenes) {
+        scene.style.removeProperty('--fit');
+        scene.style.removeProperty('--fit-h');
+      }
+      const fit = (root as HTMLElement & { __fitStage?: (scenes: HTMLElement[]) => void }).__fitStage;
+      if (live && fit) fit(scenes);
     };
 
     const apply = () => {
-      live = !still.matches && room.matches && fits();
+      live = !still.matches && room.matches;
       root.toggleAttribute('data-journey-live', live);
+      fitStage();
       if (live) {
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll, { passive: true });
@@ -2382,26 +2533,31 @@ const specs = [s.tracking.specs.accuracy, s.tracking.specs.interval];
     still.addEventListener('change', apply);
     room.addEventListener('change', apply);
     apply();
-    /* In season the answer can change with the window's height, and once
-       the fonts have arrived (the bar's text may wrap differently). */
-    if (seasonOn) {
-      const recheck = () => {
-        if (!still.matches && room.matches && fits() !== live) apply();
-      };
-      let queued = 0;
-      window.addEventListener(
-        'resize',
-        () => {
-          if (queued) return;
-          queued = requestAnimationFrame(() => {
-            queued = 0;
-            recheck();
-          });
-        },
-        { passive: true },
-      );
-      document.fonts?.ready.then(recheck);
+    /* Fitted again whenever the stage changes size (a rotation, a split
+       screen, a resized window, the season bar wrapping onto another line)
+       and once the web fonts have arrived, which set the words a little
+       differently from the fallback font. Not for a phone's toolbar
+       sliding in and out: the stage is sized in svh, which that does not
+       change, so the stage's own size is the test. */
+    let fitFrame = 0;
+    let fitKey = '';
+    const refit = () => {
+      fitFrame = 0;
+      const key = `${stage?.clientWidth}x${(stage?.clientHeight ?? 0) - (parseFloat(root.style.getPropertyValue('--hs-extra')) || 0)}x${getComputedStyle(stage ?? root).paddingTop}`;
+      if (key === fitKey) return;
+      fitKey = key;
+      fitStage();
+      if (live) update();
+    };
+    if (stage && 'ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        if (!fitFrame) fitFrame = requestAnimationFrame(refit);
+      }).observe(stage);
     }
+    document.fonts?.ready.then(() => {
+      fitKey = '';
+      refit();
+    });
 
     /* The infographic, full size: the thumbnail's own picture, asked for at
        the size it will now be shown. */

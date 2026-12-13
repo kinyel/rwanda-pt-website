@@ -254,6 +254,18 @@ const viewBox = `0 0 ${WIDTH} ${HEIGHT}`;
       opacity: 0.7;
     }
   }
+  /* A SHORT SCREEN HELD SIDEWAYS: the string at 70%, so the hero can keep
+     a smaller clearance under it (--season-lights-clear, season.css) and
+     the room goes to the words. Same bulbs, same spacing, just smaller. */
+  @media (orientation: landscape) and (height < 32rem) {
+    .season-lights {
+      height: 59px;
+    }
+    .season-lights svg {
+      transform: translateX(-50%) scale(0.7);
+      transform-origin: 50% 0;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .sl-phase {
       animation: none !important;

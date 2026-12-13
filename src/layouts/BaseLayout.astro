@@ -514,5 +514,92 @@ const jsonLd = [organizationSchema(logoUrl), ...schemas];
         update();
       })();
     </script>
+
+    <!--
+      KEEPS THE READER'S PLACE THROUGH A ROTATION.
+
+      Turning a phone or a tablet, splitting the screen or dragging a window
+      narrower changes the height of nearly everything: text rewraps, and
+      the two pinned stories on the homepage are measured in screen heights,
+      so the hero alone goes from 3,700px tall upright to 1,700px on its
+      side. The browser keeps the same scroll offset, which then points at
+      some other part of the page: a reader halfway through the fuel scene
+      would land in the product helix.
+
+      So this remembers where the reader is, as they scroll, in terms that
+      survive a new shape: the block at the top of the screen and how far
+      through it they are (for a pinned story, how far through its scroll).
+      When the width changes it puts them back at the same point of the same
+      block once the page has laid itself out again, and once more a moment
+      later, after anything that measures itself on resize has settled. A
+      change of height alone (a phone's toolbar sliding in or out) is not a
+      new shape and is left alone. It never animates and never runs while
+      the reader is scrolling, so it cannot fight them.
+    -->
+    <script is:inline>
+      (() => {
+        const PINNED = '.hero-story[data-journey-live], .spiral[data-on]';
+        let anchor = null;
+        let width = window.innerWidth;
+        let frame = 0;
+        let settling = 0;
+
+        const record = () => {
+          frame = 0;
+          if (settling) return;
+          if (window.scrollY < 2) {
+            anchor = { top: true };
+            return;
+          }
+          const vh = window.innerHeight;
+          for (const el of document.querySelectorAll(PINNED)) {
+            const r = el.getBoundingClientRect();
+            if (r.top <= 0 && r.bottom >= vh) {
+              anchor = { el, at: -r.top / Math.max(1, r.height - vh) };
+              return;
+            }
+          }
+          for (const el of document.querySelectorAll('main > *, body > footer')) {
+            const r = el.getBoundingClientRect();
+            if (r.height > 0 && r.bottom > 0) {
+              anchor = { el, at: -r.top / r.height };
+              return;
+            }
+          }
+        };
+
+        const restore = () => {
+          if (!anchor) return;
+          if (anchor.top) {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            return;
+          }
+          if (!anchor.el.isConnected) return;
+          const r = anchor.el.getBoundingClientRect();
+          const span = anchor.el.matches(PINNED) ? Math.max(0, r.height - window.innerHeight) : r.height;
+          window.scrollTo({ top: Math.max(0, Math.round(r.top + window.scrollY + anchor.at * span)), behavior: 'instant' });
+        };
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!frame) frame = requestAnimationFrame(record);
+          },
+          { passive: true },
+        );
+        window.addEventListener('resize', () => {
+          if (window.innerWidth === width) return;
+          width = window.innerWidth;
+          clearTimeout(settling);
+          settling = setTimeout(() => {
+            settling = 0;
+            restore();
+            record();
+          }, 220);
+          requestAnimationFrame(() => requestAnimationFrame(restore));
+        });
+        record();
+      })();
+    </script>
   </body>
 </html>

@@ -121,22 +121,26 @@ const rest = m ? m[2] : bar.message;
     transform: translateX(-110%);
     pointer-events: none;
   }
+  /* ON A PHONE IT STAYS A STRIP. The message is long, and at the old size
+     it ran to four lines on a 375px phone: 89px of header before the page
+     began, with the lights below that. A step smaller, closer leading and
+     the stars tucked in, it is three lines, about 60px. */
   .sb-inner {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    padding-block: 0.4375rem 0.5625rem;
+    gap: 0.375rem;
+    padding-block: 0.3125rem 0.4375rem;
     text-align: center;
   }
   .sb-text {
     min-width: 0;
     margin: 0;
     color: #fff;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: 1.35;
     letter-spacing: 0.005em;
     text-wrap: balance;
     text-shadow: 0 1px 2px rgb(50 0 4 / 0.45);
@@ -146,8 +150,8 @@ const rest = m ? m[2] : bar.message;
     font-weight: 700;
   }
   .sb-mark {
-    width: 0.75rem;
-    height: 0.75rem;
+    width: 0.625rem;
+    height: 0.625rem;
     flex: none;
     color: #ffe09c;
   }
@@ -188,8 +192,17 @@ const rest = m ? m[2] : bar.message;
   }
 
   @media (min-width: 30rem) {
+    .sb-inner {
+      gap: 0.5rem;
+      padding-block: 0.4375rem 0.5625rem;
+    }
     .sb-text {
       font-size: 0.875rem;
+      line-height: 1.4;
+    }
+    .sb-mark {
+      width: 0.75rem;
+      height: 0.75rem;
     }
   }
   @media (min-width: 48rem) {
@@ -212,6 +225,24 @@ const rest = m ? m[2] : bar.message;
     .sb-mark {
       width: 1rem;
       height: 1rem;
+    }
+  }
+  /* A SHORT SCREEN HELD SIDEWAYS (a phone on its side, a short window):
+     height is what is scarce, so the strip takes the phone's small type
+     and close leading at any width. Two lines across a phone's long
+     side. */
+  @media (orientation: landscape) and (height < 32rem) {
+    .sb-inner {
+      gap: 0.5rem;
+      padding-block: 0.3125rem 0.4375rem;
+    }
+    .sb-text {
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+    .sb-mark {
+      width: 0.625rem;
+      height: 0.625rem;
     }
   }
 </style>

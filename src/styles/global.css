@@ -301,6 +301,16 @@
   @media (min-width: 64rem) {
     :root { --header-bar-h: 5rem; }
   }
+  /* A SHORT SCREEN HELD SIDEWAYS (a phone on its side, a short window):
+     the header a size slimmer, because there it is height the page is
+     short of, not width. Everything in the bar still fits the slimmer
+     row: its tallest controls are 2.75rem. */
+  @media (orientation: landscape) and (max-height: 32rem) {
+    :root {
+      --header-strip-h: 1.75rem;
+      --header-bar-h: 3.75rem;
+    }
+  }
 
   /* Glass: the finish every see-through button and box on the site shares,
      modelled on Apple's glass (December 2026, ported from the Nigeria site):

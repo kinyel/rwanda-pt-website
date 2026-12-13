@@ -110,3 +110,10 @@ html[data-season='christmas'] {
 html[data-season='christmas'] {
   --season-lights-clear: 3.5rem;
 }
+/* A short screen held sideways hangs the string at 70% (SeasonLights), so
+   less clearance keeps the same gap under its lowest bulb. */
+@media (orientation: landscape) and (height < 32rem) {
+  html[data-season='christmas'] {
+    --season-lights-clear: 2.75rem;
+  }
+}

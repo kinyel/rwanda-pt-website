@@ -1165,6 +1165,57 @@ const STARS = Array.from({ length: 26 }, (_, i) => {
     }
   }
 
+  /* ---------- The helix on an upright tablet ----------------------------
+     The phone's single column, on a screen twice the height: the heading,
+     the progress readout and a staircase standing in the middle of a tall
+     black stage, with a band of nothing above it and below it. A tablet
+     has the room a phone does not, so here the index comes back, as on a
+     desktop: six families in three columns under the heading, the one in
+     front lit, each a link to its page. It takes the readout's place and
+     says the same thing, and the stage keeps the rest of the height. It
+     sits inside the heading's own ground, so a card climbing past still
+     goes under it. */
+  @media (48rem <= width < 64rem) and (orientation: portrait) and (height >= 56rem) {
+    .spiral[data-on] .spiral-counter {
+      display: none;
+    }
+    .spiral[data-on] .spiral-menu-title {
+      display: block;
+      margin-top: 1.5rem;
+    }
+    .spiral[data-on] .spiral-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 1.25rem;
+      margin-top: 0.5rem;
+      padding-left: 0;
+    }
+    .spiral[data-on] .spiral-list::before,
+    .spiral[data-on] .spiral-list::after,
+    .spiral[data-on] .spiral-list > li + li::before,
+    .spiral[data-on] .spiral-link::after {
+      display: none;
+    }
+    .spiral[data-on] .spiral-list > li {
+      border-top: 1px solid rgb(255 255 255 / 0.12);
+    }
+    .spiral[data-on] .spiral-link {
+      grid-template-columns: 1.6rem minmax(0, 1fr);
+      min-height: 2.75rem;
+      padding-block: 0.55rem;
+      box-shadow: inset 0 0 0 transparent;
+      transition:
+        color var(--duration-base) var(--ease-prime),
+        box-shadow var(--duration-base) var(--ease-prime);
+    }
+    .spiral[data-on] .spiral-link[data-current] {
+      box-shadow: inset 0 2px 0 var(--color-prime-500);
+    }
+    .spiral[data-on] .spiral-link-label {
+      font-size: 1.0625rem;
+    }
+  }
+
   /* ---------- The helix on a phone held sideways -------------------------
      A sideways phone is wide and very short, and the upright layout (the
      heading above the stage) left a card barely half on screen. Here the
