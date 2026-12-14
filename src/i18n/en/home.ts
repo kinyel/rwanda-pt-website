@@ -91,15 +91,15 @@ export const home = {
     items: {
       solutions: {
         title: 'Solutions',
-        body: 'Practical technology aimed at the parts of fleet operations that actually hurt, rather than features that demonstrate well and change nothing.',
+        body: 'Smart innovations to address all your fleet operations issues',
       },
       service: {
         title: 'Service',
-        body: 'PrimeCARE answers at any hour. Beyond responding to faults, the team watches for problems developing and gets ahead of them.',
+        body: 'Our priority is total commitment to you. All the time.',
       },
       simplicity: {
         title: 'Simplicity',
-        body: 'The best technology is the kind nobody needs training to use. Our interfaces are built so a dispatcher can pick them up on the first morning.',
+        body: 'We are proof that the best technologies are the simplest to use.',
       },
     },
   },
