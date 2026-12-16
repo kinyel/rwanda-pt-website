@@ -102,12 +102,9 @@ const crumbs = [{ name: product.name, href: path }];
             <div>
               {section.body && <p class="measure-wide text-ink-700">{section.body}</p>}
               {section.items && (
-                <ul class={`${section.body ? 'mt-6' : ''} grid gap-x-8 gap-y-2.5 sm:grid-cols-2`}>
+                <ul class={`${section.body ? 'mt-6' : ''} grid gap-x-8 gap-y-3 sm:grid-cols-2`}>
                   {section.items.map((item) => (
-                    <li class="flex items-start gap-2.5 text-[0.9375rem] text-ink-700">
-                      <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-prime-500" aria-hidden="true" />
-                      {item}
-                    </li>
+                    <li class="border-t border-ink-100 pt-3 text-[0.9375rem] text-ink-700">{item}</li>
                   ))}
                 </ul>
               )}

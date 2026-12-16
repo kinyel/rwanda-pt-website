@@ -16,9 +16,8 @@
  *
  * THE LIVE TRACKING STRIP. A thin dark band above the bar, on every page and
  * at every width, carrying one thing: the way in to the tracking software
- * (company.trackingUrl). Pointing at it, or tabbing to it, opens a small box
- * that says what it is; Escape closes that box. The strip is part of the
- * header, so it hides and returns with the bar, and --header-h counts it.
+ * (company.trackingUrl). The strip is part of the header, so it hides and
+ * returns with the bar, and --header-h counts it.
  * In the Christmas season the greetings bar sits above the strip, inside the
  * header too (components/season/SeasonBar.astro), and --header-h counts it
  * as well.
@@ -133,8 +132,8 @@ const entries: NavEntry[] = primaryNav.map((group) => ({
   <!-- The Live Tracking strip. -->
   <div class="header-strip">
     <div class="container-prime header-strip-inner">
-      <div class="live-wrap" data-live-wrap>
-        <a class="live-btn" href={company.trackingUrl} target="_blank" rel="noopener" aria-describedby="live-tip">
+      <div class="live-wrap">
+        <a class="live-btn" href={company.trackingUrl} target="_blank" rel="noopener">
           <svg class="live-pin" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">
             <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2Z" fill="currentColor" />
           </svg>
@@ -144,10 +143,6 @@ const entries: NavEntry[] = primaryNav.map((group) => ({
           </svg>
           <span class="sr-only">({t.common.liveTracking.opensNewTab})</span>
         </a>
-        <div class="live-tip" id="live-tip" role="tooltip">
-          <strong>{t.common.liveTracking.tipTitle}</strong>
-          <span>{t.common.liveTracking.tipBody}</span>
-        </div>
       </div>
     </div>
   </div>
@@ -458,20 +453,4 @@ const entries: NavEntry[] = primaryNav.map((group) => ({
 
   const header = document.querySelector<HTMLElement>('[data-site-header]');
   if (header) initHeader(header);
-</script>
-
-<script>
-  /* The Live Tracking box: Escape closes it while the pointer or focus is
-     still on the button (WCAG 1.4.13); leaving the button resets it. */
-  const wrap = document.querySelector<HTMLElement>('[data-live-wrap]');
-  if (wrap) {
-    const reset = () => wrap.removeAttribute('data-tip-off');
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && (wrap.matches(':hover') || wrap.contains(document.activeElement))) {
-        wrap.setAttribute('data-tip-off', '');
-      }
-    });
-    wrap.addEventListener('mouseleave', reset);
-    wrap.addEventListener('focusout', reset);
-  }
 </script>

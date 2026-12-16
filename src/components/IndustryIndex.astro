@@ -261,10 +261,15 @@ const RINGS = [0, 1, 2, 3].map((level) => {
       max-width: 26rem;
     }
 
-
-    .iw-visual { grid-area: map; }
-    .iw-list { grid-area: list; }
-    .iw-strip { grid-area: strip; }
+    /* Named areas only where they are defined. The industries page uses
+       this index without its map, so it has no `map`, `list` and `strip`
+       areas, and naming areas a grid does not have makes the browser
+       invent them, all at the same lines: the four rows and the strip
+       were put in one cell and drawn over each other. Without the map
+       the two simply stack, the strip under the list. */
+    .iw-has-map .iw-visual { grid-area: map; }
+    .iw-has-map .iw-list { grid-area: list; }
+    .iw-has-map .iw-strip { grid-area: strip; }
 
     /* Four across, and the only thing dividing them is a rule and a
        column of air. Each still carries its numeral, its name and its

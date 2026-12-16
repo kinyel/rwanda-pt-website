@@ -60,8 +60,6 @@ export const common: Translation<Dictionary['common']> = {
   /* TODO(rw-review): draft, added December 2026. */
   liveTracking: {
     label: 'Gukurikirana ako kanya',
-    tipTitle: 'Porogaramu yo gukurikirana',
-    tipBody: 'Abakiriya binjiramo hano bagakurikirana ibinyabiziga byabo ako kanya.',
     opensNewTab: 'bifungukira mu idirishya rishya',
   },
 

@@ -364,6 +364,14 @@ hero's greeting line and the festive section. Blur only on the Live Tracking but
 and the greeting line, never over moving content. The dark secondary button
 (`btn-secondaryOnDark`) is an opaque plate, not see-through, so it is unchanged.
 
+**No dots beside text (December 2026, the owner's call).** No status dot before a
+label, no dot bullets, no dot separators, anywhere on the site. Lists that need a
+marker take a hairline over each item, as the industry challenges, product feature
+lists and careers requirements do; separators are space (the scrolling strip, the
+descriptor band) or a thin upright rule (the season greeting line). Dots that are
+part of a drawing stay: the map pins, the helix spine, radar blips and beacons. The
+Live Tracking button has no hover box either.
+
 **Fixed alongside (December 2026), in `src/components/MainNav.tsx`; this happened with
 or without the season:**
 

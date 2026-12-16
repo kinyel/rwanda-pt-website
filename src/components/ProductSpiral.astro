@@ -272,9 +272,12 @@ const STARS = Array.from({ length: 26 }, (_, i) => {
     }
   }
 
+  /* 13.75rem, not 12: a 15rem card on a 12rem radius broke the 1.15 rule
+     above, and on a tablet the neighbour's edge stood in front of the card
+     being read and was drawn over its words, mid-turn and at rest. */
   @media (width >= 48rem) {
     .spiral {
-      --radius: 12rem;
+      --radius: 13.75rem;
       --step-rise: 7.75rem;
       --card-w: 15rem;
       --scroll-per-item: 40vh;
@@ -670,8 +673,13 @@ const STARS = Array.from({ length: 26 }, (_, i) => {
        are left out, and a card two steps away is not just invisible but
        gone (`data-far`, from the script), so it cannot be tapped by
        accident while scrolling past and costs nothing to draw. */
+    /* From `--facing`, as on a desktop, not `--lit`: the card sets its own
+       `--lit` for the flat grid, which hides the helix's value from it, and
+       every card sat at 0.79 whichever way it faced, so the spine and the
+       cards behind showed through the words of the one being read. Solid
+       within about 50deg of the reader, fading only as it turns away. */
     .spiral[data-on] .spiral-item .spiral-card {
-      opacity: calc((0.3 + 0.7 * var(--lit)) * var(--near));
+      opacity: calc(min(1, 0.32 + 1.1 * var(--facing)) * var(--near));
       filter: none;
       /* The edge and bevel follow the scroll directly. A transition here
          restarted on every frame of the turn, so each card was always
@@ -1257,6 +1265,30 @@ const STARS = Array.from({ length: 26 }, (_, i) => {
     }
     .spiral[data-on] .spiral-spine {
       scale: 0.9;
+    }
+  }
+
+  /* ON A PHONE IT RISES WHILE THE HEADER IS AWAY, as the hero does. The
+     frame keeps the header's height clear at its top for when the header
+     comes back, and while scrolling down through the helix the header is
+     hidden, so that band stood empty: in the Christmas season, with the
+     greetings bar, a fifth of a small phone. The heading and counter sat
+     that much lower, and on a short phone the card being read reached up
+     behind the counter and its rail ran across the card. While the header
+     is hidden the layout rises to just under the menu tab and the stage
+     takes the room; when the header returns it settles back. A transform,
+     on the header's own timing, so nothing is laid out again, and only
+     where the helix is pinned. */
+  @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+    .spiral[data-on] {
+      --sp-rise: max(0px, var(--header-h) - 2.5rem);
+    }
+    .spiral[data-on] .spiral-layout {
+      height: calc(100% + var(--sp-rise));
+      transition: transform 320ms var(--ease-out);
+    }
+    :global(html:has(.site-header[data-hidden])) .spiral[data-on] .spiral-layout {
+      transform: translateY(calc(-1 * var(--sp-rise)));
     }
   }
 

@@ -31,14 +31,13 @@ const shell = tone === 'prime' ? 'bg-prime-500 text-white' : 'bg-ink-900 text-in
   <div class="marquee-track flex w-max" style={`--copies:${COPIES}`}>
     {
       [0, 1].map((half) => (
-        <div class="flex shrink-0 items-center gap-10 py-3.5 pr-10" aria-hidden={half === 1 ? 'true' : undefined}>
+        <div class="flex shrink-0 items-center gap-20 py-3.5 pr-20" aria-hidden={half === 1 ? 'true' : undefined}>
           {run.map((item, i) => (
             <span
-              class="flex shrink-0 items-center gap-10 text-[0.9375rem] font-semibold"
+              class="shrink-0 text-[0.9375rem] font-semibold"
               aria-hidden={half === 0 && i < items.length ? undefined : 'true'}
             >
               {item}
-              <span class="h-1 w-1 rounded-full bg-current opacity-50" />
             </span>
           ))}
         </div>

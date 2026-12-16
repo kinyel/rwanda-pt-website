@@ -12,10 +12,8 @@
  * not size. Only the section headings and the small uppercase labels (the
  * status pills, the P.R.I.M.E. chips) differ.
  *
- * WHAT MOVES. Everything arrives through the site's one-shot reveals. The
- * only thing that moves on its own is the dot on each "hiring now" label,
- * which is paused whenever the list is off screen (`data-ambient`) and never
- * runs under reduced motion. Hover adds a light that follows the pointer on
+ * WHAT MOVES. Everything arrives through the site's one-shot reveals; nothing
+ * in the list moves on its own. Hover adds a light that follows the pointer on
  * the job cards, on devices that have a pointer. No filters anywhere, so
  * nothing here costs a phone the graphics memory the reveals were careful
  * to give back.
@@ -129,7 +127,7 @@ const roleIcon: Record<OpeningKey, string> = {
       {
         open.length > 0 && (
           <>
-            <ul class="jobs mt-10" role="list" data-ambient>
+            <ul class="jobs mt-10" role="list">
               {open.map((opening, i) => {
                 const role = c.openings[opening.key];
                 const days = daysLeft(opening.closes);
@@ -144,7 +142,6 @@ const roleIcon: Record<OpeningKey, string> = {
                           <svg viewBox="0 0 24 24" focusable="false" set:html={roleIcon[opening.key]} />
                         </span>
                         <span class="job-status text-label uppercase">
-                          <i class="job-dot" aria-hidden="true" />
                           {c.hiringNow}
                         </span>
                       </div>
@@ -292,7 +289,6 @@ const roleIcon: Record<OpeningKey, string> = {
             <div class="driver-head on-dark">
               <div class="driver-intro">
                 <span class="job-status job-status-dark text-label uppercase">
-                  <i class="job-dot" aria-hidden="true" />
                   {c.hiringNow}
                 </span>
                 <h3 id="driver-title" class="mt-5 text-h3 text-white">{d.title}</h3>
@@ -319,9 +315,8 @@ const roleIcon: Record<OpeningKey, string> = {
               </div>
               <ul class="musts" role="list">
                 {d.requirements.map((item, i) => (
-                  <li class="must reveal-left" style={`--n:${i}`}>
-                    <span class="must-dot" aria-hidden="true" />
-                    <span class="text-body font-medium text-ink-900">{item}</span>
+                  <li class="must reveal-left text-body font-medium text-ink-900" style={`--n:${i}`}>
+                    {item}
                   </li>
                 ))}
               </ul>
@@ -555,46 +550,6 @@ const roleIcon: Record<OpeningKey, string> = {
     color: var(--color-prime-800);
   }
 
-  /* The one thing here that moves by itself: a ring going out from the dot,
-     like the signal the site is about. Stopped off screen by `data-ambient`
-     on the list, and absent under reduced motion. */
-  .job-dot {
-    position: relative;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background-color: var(--color-prime-500);
-  }
-  .job-dot::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background-color: inherit;
-    animation: job-signal calc(var(--duration-enter) * 2.5) var(--ease-out) infinite;
-  }
-  @keyframes job-signal {
-    from {
-      opacity: 0.6;
-      transform: scale(1);
-    }
-    70%,
-    to {
-      opacity: 0;
-      transform: scale(3);
-    }
-  }
-  /* The site's off-screen pause reaches elements, not pseudo-elements, so
-     this one is told by name. */
-  .jobs[data-ambient-off] .job-dot::after {
-    animation-play-state: paused;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .job-dot::after {
-      animation: none;
-    }
-  }
-
   .job-link {
     transition: color var(--duration-fast) var(--ease-prime);
   }
@@ -741,9 +696,6 @@ const roleIcon: Record<OpeningKey, string> = {
     box-shadow: var(--glass-dark-shadow);
     color: var(--color-ink-200);
   }
-  .driver[data-ambient-off] .job-dot::after {
-    animation-play-state: paused;
-  }
   /* The wheel: centred under the copy on a phone, with the empty margins of
      its own box taken back so it costs no more height than the drawing. */
   .driver-scene {
@@ -779,9 +731,10 @@ const roleIcon: Record<OpeningKey, string> = {
       padding: 2rem 3rem;
     }
   }
+  /* The requirements, each under a hairline. */
   .musts {
     display: grid;
-    gap: 0.5rem 2rem;
+    gap: 0.75rem 2rem;
   }
   @media (width >= 40rem) {
     .musts {
@@ -789,20 +742,8 @@ const roleIcon: Record<OpeningKey, string> = {
     }
   }
   .must {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-  .must-dot {
-    flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
-    /* Centred on the first line of its text. */
-    margin-top: 0.65rem;
-    margin-top: calc((1lh - 0.5rem) / 2);
-    border-radius: 50%;
-    background-image: linear-gradient(145deg, var(--color-prime-500), var(--color-amber-500));
-    box-shadow: 0 0 0 3px rgb(243 93 1 / 0.14);
+    border-top: 1px solid var(--color-ink-100);
+    padding-top: 0.75rem;
   }
 
   /* How to apply: the words on the left, the two ways in on the right. */

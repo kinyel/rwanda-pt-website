@@ -97,10 +97,7 @@ const productLinks = industry.products.map((href) => ({ href, ...nameFor[href] }
         <ul class="mt-6 flex flex-col divide-y divide-ink-100">
           {
             copy.challenges.map((challenge) => (
-              <li class="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
-                <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-prime-500" aria-hidden="true" />
-                <span class="text-ink-700">{challenge}</span>
-              </li>
+              <li class="py-4 text-ink-700 first:pt-0 last:pb-0">{challenge}</li>
             ))
           }
         </ul>

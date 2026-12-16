@@ -494,11 +494,14 @@
        `primary`, which is exactly the pair that appears together most often. */
     line-height: 1.2;
     text-align: center;
-    /* ONE LINE, ALWAYS. A button's width comes from its label and its
-       padding; it never breaks the label to fit a narrow column. Where two
-       buttons cannot sit side by side, the GROUP wraps — the buttons drop to
-       a second row whole — rather than either button folding its words. */
-    white-space: nowrap;
+    /* ONE LINE WHEREVER IT FITS. A button's width comes from its label and
+       its padding, and it does not shrink: where two buttons cannot sit side
+       by side, the GROUP wraps, the buttons dropping to a second row whole,
+       rather than either folding its words. Only a label wider than the
+       whole column (a long Kinyarwanda one on a 320px phone) folds, onto
+       balanced lines, where `nowrap` cut it off at the screen's edge. */
+    white-space: normal;
+    text-wrap: balance;
     flex-shrink: 0;
     max-width: 100%;
     letter-spacing: 0.005em;
@@ -2067,73 +2070,6 @@
     flex: none;
     color: #ff3b45;
   }
-  /* The box: on hover (where there is a pointer) and on keyboard focus. */
-  .live-tip {
-    position: absolute;
-    top: calc(100% + 0.4rem);
-    right: 0;
-    width: min(18rem, calc(100vw - 2rem));
-    padding: 0.85rem 1rem;
-    border-radius: 0.75rem;
-    background: #fff;
-    box-shadow:
-      0 0 0 1px rgb(8 9 11 / 0.06),
-      0 18px 40px -16px rgb(8 9 11 / 0.45);
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    color: var(--color-ink-500);
-    opacity: 0;
-    visibility: hidden;
-    translate: 0 -4px;
-    pointer-events: none;
-    transition:
-      opacity 160ms var(--ease-prime),
-      translate 160ms var(--ease-prime),
-      visibility 0s linear 160ms;
-  }
-  /* The arrow, and an invisible bridge over the gap so the pointer can
-     travel from the button into the box without it closing. */
-  .live-tip::before {
-    content: '';
-    position: absolute;
-    top: -5px;
-    right: 1.4rem;
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    background: #fff;
-    rotate: 45deg;
-  }
-  .live-tip::after {
-    content: '';
-    position: absolute;
-    inset: -0.6rem 0 100%;
-  }
-  .live-tip strong {
-    display: block;
-    margin-bottom: 0.2rem;
-    font-weight: 700;
-    color: var(--color-ink-950);
-  }
-  @media (hover: hover) {
-    .live-wrap:hover .live-tip {
-      opacity: 1;
-      visibility: visible;
-      translate: 0 0;
-      pointer-events: auto;
-      transition-delay: 0s;
-    }
-  }
-  .live-btn:focus-visible + .live-tip {
-    opacity: 1;
-    visibility: visible;
-    translate: 0 0;
-    transition-delay: 0s;
-  }
-  .live-wrap[data-tip-off] .live-tip {
-    opacity: 0;
-    visibility: hidden;
-  }
 
   /* --- The surface ---------------------------------------------------
      Background, blur and hairline live on their own absolutely positioned
@@ -3408,14 +3344,6 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--tone, var(--color-amber-500));
-  }
-  .brief-peek-label::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background-color: currentColor;
-    box-shadow: 0 0 0.75rem currentColor;
   }
   .brief-peek-body {
     margin-top: 0.7rem;
